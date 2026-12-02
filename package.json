@@ -50,6 +50,7 @@
       "./packages/frontend-developer/prompts/improve-ui.md",
       "./packages/frontend-developer/prompts/generate-image.md",
       "./packages/trailer-production/prompts/trailer.md",
+      "./packages/games/prompts/add-multiplayer.md",
       "./node_modules/pi-subagents/prompts"
     ],
     "subagents": {

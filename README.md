@@ -42,7 +42,7 @@ It loads:
 - complete `pi-go` skills for Go programming and delivery;
 - [`pi-typescript`](packages/typescript/README.md), with five progressive-disclosure skills for JavaScript-native TypeScript implementation, library design, testing, review, and incremental modernization;
 - [`pi-games`](packages/games/README.md), with the `game-development` triage entry,
-  21 game specialists, and optional analysis helpers;
+  29 game specialists, optional analysis helpers, and `/add-multiplayer` for real-time online play;
 - [`pi-rust`](packages/rust/README.md), with independently installable Rust
   WebAssembly guidance under `MIT AND BSD-3-Clause`;
 - [`pi-grafana-skills`](packages/grafana-skills/README.md), which redistributes

@@ -1,9 +1,9 @@
 # Game development skills
 
-An independently installable Pi skill package for game creation, gameplay,
-Three.js rendering, assets, audio, and focused diagnostics. It ships 21 imported
-specialists plus the `game-development` triage entry. It adds no Pi runtime
-extension and does not install an engine or preload full skill instructions.
+An independently installable Pi package for game development and focused
+diagnostics. It ships 30 skills, including the `game-development` triage
+entry, and one prompt template. It installs no engine, adds no Pi runtime
+extension, and does not preload full skill instructions.
 
 ## Install and use
 
@@ -14,7 +14,7 @@ pi install ./packages/games
 ```
 
 When published, install `npm:@mopeyjellyfish/pi-games`. Start a fresh Pi session
-or use `/reload` after changing installed skills. If the same skill names exist
+or use `/reload` after changing installed skills or prompts. If the same names exist
 in personal directories, keep only the intended copy enabled to avoid
 first-discovered-name collisions.
 
@@ -22,6 +22,8 @@ first-discovered-name collisions.
 /skill:game-development build a plain JavaScript Canvas game with a playable win/reset loop
 /skill:camera-systems fix the follow camera in this game
 /skill:threejs-model-inspect inspect the supplied GLB
+/skill:input-systems make the interact action rebindable on keyboard and gamepad
+/add-multiplayer two-player racing, private invite codes, no player collisions
 ```
 
 Pi advertises skill metadata and loads full instructions on demand. The triage
@@ -30,6 +32,21 @@ into delegated implementation. See [the selection map](skills/game-development/S
 Engineering, frontend, Rust, and agent packages are optional companions, not
 package dependencies. A missing companion is reported with a bounded fallback;
 no unavailable skill or proof is claimed.
+
+## Add real-time multiplayer
+
+Use `/add-multiplayer [mode, room size, platform, or constraints]` in the game's
+repository. The prompt passes your arguments to the workflow and selects
+[`realtime-multiplayer`](skills/realtime-multiplayer/SKILL.md). You can also
+invoke `/skill:realtime-multiplayer` directly. Both start from the existing
+game and a plan for two clients to join and play through one local room.
+
+For casual momentum-driven games, the guidance starts with immediate local
+control and bounded predict-to-now for remote players. Compare a deliberate
+delay buffer when the motion needs it. The bench measures same-time pose
+error separately from presentation delay. The package provides guidance,
+not a multiplayer server, an engine dependency, or a zero-lag promise.
+The prompt does not authorize deployment, external services, or telemetry.
 
 ## Preferred new-game architecture
 
@@ -47,22 +64,47 @@ Wasm calls. Measure simulation, transfer, and rendering budgets on target device
 in both 2D and 3D. See the triage skill's practical integration guidance. These
 preferences install no dependencies or templates and do not promise AAA quality.
 
+## Gameplay and animation specialists
+
+Select a specialist only when the task concerns its surface:
+
+| Task                                                      | Skill                                                    |
+| --------------------------------------------------------- | -------------------------------------------------------- |
+| Named actions, buffering, device switching, or rebinding  | [`input-systems`](skills/input-systems/SKILL.md)         |
+| HUD readability, controller focus, or pause/settings flow | [`game-ui-ux`](skills/game-ui-ux/SKILL.md)               |
+| NPC perception, decisions, steering, or navigation        | [`game-ai`](skills/game-ai/SKILL.md)                     |
+| Seeded maps, terrain, tiles, or loot                      | [`procedural-gen`](skills/procedural-gen/SKILL.md)       |
+| 2D jump feel, wall jumps, or platformer checkpoints       | [`platformer`](skills/platformer/SKILL.md)               |
+| Author or export a clip with headless Blender             | [`blender-animation`](skills/blender-animation/SKILL.md) |
+| Play or blend an existing glTF clip or morph in Three.js  | [`threejs-animation`](skills/threejs-animation/SKILL.md) |
+
+Headless Blender work uses the target's installed Blender and a local `bpy`
+script. It does not require Blender MCP or any new package dependency. Three.js
+playback uses the target's installed revision and does not require WebGPU.
+
+For fixed-step scheduling, interpolation, or physics recovery after a hitch,
+use [`physics-tuning`](skills/physics-tuning/SKILL.md) and its timing proof.
+
 ## Manual selection examples
 
 These are expected routing examples, not automated tests of document text.
 Verify discovery in the target Pi session, then inspect the selected paths
 before implementation:
 
-| Request and evidence                                                                                              | Selection                                                                                                                                                  | Not selected                                                           |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Explicit plain JavaScript Canvas game, input/win/reset loop                                                       | `game-development`; `game-loop-and-visual-critic` for playable proof                                                                                       | Rust, Three.js, WebGPU, Blender                                        |
-| New lightweight 2D web puzzle, no CPU-heavy simulation                                                            | Recommend Three.js rendering with a JavaScript loop; `game-development` and applicable playable proof                                                      | Rust/Wasm, ECS, Blender, and WebGPU by default                         |
-| Greenfield 2D or 3D web crowd game with a stated CPU-heavy simulation and many interacting entities, no files yet | Recommend Three.js + Rust/Wasm; select installed `rust-wasm` now; consider standalone `bevy_ecs` for components/systems and asset methods only when needed | Full Bevy engine, renderer replacement, or the full specialist catalog |
-| Three.js racer with a Rust `wasm-bindgen` simulation                                                              | `game-development`, `sim-feel-and-continuity-lab`; installed `rust-wasm` for its actual boundary; camera or rendering methods only when needed             | Every other Three.js specialist by default                             |
-| Same Rust/Wasm game, but Rust companion is absent                                                                 | Same applicable game skills; record missing `rust-wasm` and use target-repository Rust/Wasm standards in the direct parent                                 | A guessed sibling path or a hard Rust package dependency               |
-| Non-game Rust WASI component                                                                                      | Direct `rust-wasm` from the Rust package                                                                                                                   | `game-development` and game specialists                                |
-| Browser game with a third-party `.wasm` decoder, no Rust work                                                     | Applicable game methods only                                                                                                                               | `rust-wasm`                                                            |
-| Non-game TypeScript API change                                                                                    | Target engineering/TypeScript methods                                                                                                                      | Game and Rust/Wasm methods                                             |
+| Request and evidence                                                                                              | Selection                                                                                                                                                  | Not selected                                                                   |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Explicit plain JavaScript Canvas game, input/win/reset loop                                                       | `game-development`; `game-loop-and-visual-critic` for playable proof                                                                                       | Rust, Three.js, WebGPU, Blender                                                |
+| New lightweight 2D web puzzle, no CPU-heavy simulation                                                            | Recommend Three.js rendering with a JavaScript loop; `game-development` and applicable playable proof                                                      | Rust/Wasm, ECS, Blender, and WebGPU by default                                 |
+| Greenfield 2D or 3D web crowd game with a stated CPU-heavy simulation and many interacting entities, no files yet | Recommend Three.js + Rust/Wasm; select installed `rust-wasm` now; consider standalone `bevy_ecs` for components/systems and asset methods only when needed | Full Bevy engine, renderer replacement, or the full specialist catalog         |
+| Three.js racer with a Rust `wasm-bindgen` simulation                                                              | `game-development`, `sim-feel-and-continuity-lab`; installed `rust-wasm` for its actual boundary; camera or rendering methods only when needed             | Every other Three.js specialist by default                                     |
+| Same Rust/Wasm game, but Rust companion is absent                                                                 | Same applicable game skills; record missing `rust-wasm` and use target-repository Rust/Wasm standards in the direct parent                                 | A guessed sibling path or a hard Rust package dependency                       |
+| Non-game Rust WASI component                                                                                      | Direct `rust-wasm` from the Rust package                                                                                                                   | `game-development` and game specialists                                        |
+| Browser game with a third-party `.wasm` decoder, no Rust work                                                     | Applicable game methods only                                                                                                                               | `rust-wasm`                                                                    |
+| Existing Three.js scene: remap an action, blend existing clips, and navigate pause with a controller              | `input-systems`, `threejs-animation`, `game-ui-ux`; test one complete action-to-response and pause/resume route                                            | Blender, NPC AI, procedural generation, and WebGPU by default                  |
+| Headless Blender asset: author an idle clip and inspect the exported GLB                                          | `blender-animation`; check the exported clip name, duration, and motion                                                                                    | `threejs-animation` until runtime playback is in scope                         |
+| Existing 2D platformer: taps just before landing are ignored, but input capture is correct                        | `platformer`; test the jump buffer on the fixed tick                                                                                                       | `input-systems` unless the adapter drops or repeats action edges               |
+| Small real-time online racer with room codes and remote jitter                                                    | `realtime-multiplayer`; prove a local round and compare remote presentation strategies under induced delay/loss                                            | Engine migration, hosting, telemetry, or unrelated game specialists by default |
+| Non-game TypeScript API change                                                                                    | Target engineering/TypeScript methods                                                                                                                      | Game and Rust/Wasm methods                                                     |
 
 ## Helper prerequisites
 
@@ -108,6 +150,7 @@ Repository development uses `npm --workspace @mopeyjellyfish/pi-games test` for
 helper behavior. Pi source/packed discovery and package-content checks are
 separate from those tests. A helper check is not playable-game acceptance.
 
-MIT. See [third-party notices](THIRD_PARTY_NOTICES.md) for the preserved
-CloudAI-X and three.js MIT notices. Rust WebAssembly guidance is shipped only
-by [`pi-rust`](../rust/README.md), under its own license terms.
+The package combines MIT and Apache-2.0 material. See the
+[third-party notices](THIRD_PARTY_NOTICES.md) for pinned sources, per-skill
+license terms, and preserved notices. Rust WebAssembly guidance is shipped
+only by [`pi-rust`](../rust/README.md), under its own license terms.

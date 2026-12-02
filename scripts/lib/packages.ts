@@ -33,6 +33,7 @@ const FORBIDDEN_PACKED_PATH_COMPONENTS = new Set([
 const PACKAGE_LICENSE_EXCEPTIONS: Readonly<Record<string, string>> = {
   "@mopeyjellyfish/pi-frontend-developer": "MIT AND Apache-2.0",
   "@mopeyjellyfish/pi-engineering": "MIT AND Apache-2.0",
+  "@mopeyjellyfish/pi-games": "MIT AND Apache-2.0",
   "@mopeyjellyfish/pi-grafana-skills": "Apache-2.0",
   "@mopeyjellyfish/pi-rust": "MIT AND BSD-3-Clause",
 };
@@ -497,6 +498,7 @@ const ROOT_PROFILE: RootProfile = {
     "./packages/frontend-developer/prompts/improve-ui.md",
     "./packages/frontend-developer/prompts/generate-image.md",
     "./packages/trailer-production/prompts/trailer.md",
+    "./packages/games/prompts/add-multiplayer.md",
     "./node_modules/pi-subagents/prompts",
   ],
   subagents: { agents: ["./agents"] },
