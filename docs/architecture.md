@@ -12,19 +12,20 @@ reasoned and rot-guarded. It pins `@playwright/cli`, `pi-claude-bridge`, and
 `pi-subagents` as external production dependencies. It loads the Claude bridge
 and subagent extensions plus explicit subagent prompts without loading the
 subagent dependency's broad orchestration skill.
-It exposes six package agents, all using GPT-6.1 Sol
-(`openai-codex/gpt-6.1-sol`): Worker at high; Reviewer, QA, and Git at medium;
+It exposes six package agents, all using GPT-6.2 Sol
+(`openai/gpt-6.2-sol`): Worker at high; Reviewer, QA, and Git at medium;
 Researcher and Utility at low for latency. The private mapping is Worker = implementation writer
 capability; Researcher = factual research capability; Utility = mechanical
 support capability; QA = QA capability; Reviewer = review capability; and Git =
 Git delivery capability. Support returns evidence only.
 
-The human manually selects GPT-6 Astra at `high`, or `xhigh` for difficult Shape
-and planning work; installation does not set or overwrite a global parent
-default. All implementation uses the same Sol-high Worker, including UI,
+The opt-in settings fragment selects GPT-6.2 Astra (`openai/gpt-6.2-astra`) at
+`medium` for fresh sessions after a manual merge. Installation does not overwrite
+parent settings. Select `high` explicitly for `--deep`, or `high`/`xhigh` for
+difficult Shape and planning work. All implementation uses the same Sol-high Worker, including UI,
 frontend, non-frontend, and mixed tasks. Worker `high` and `xhigh` are preapproved
 for any implementation; the parent may select
-`model: "openai-codex/gpt-6.1-sol:xhigh"` for difficult tasks without another
+`model: "openai/gpt-6.2-sol:xhigh"` for difficult tasks without another
 approval. Model selection does not add another agent or writer. Other model or
 effort overrides require explicit human approval through `question`, not
 automatic escalation after difficulty or failure. Required formal review uses
@@ -117,7 +118,7 @@ The default command makes no mutation. `--comment` permits one previewed,
 head-pinned GitHub `COMMENT` review with changed-line inline comments, or one
 short no-issues conversation comment. `--fix` reconstructs the exact reviewed
 tree in an isolated worktree and gives one Worker only retained findings.
-All repairs use configured Worker on GPT-6.1 Sol at high effort, with xhigh
+All repairs use configured Worker on GPT-6.2 Sol at high effort, with xhigh
 preapproved for difficult work.
 Combined flags repair locally and defer comments. Repairs are not committed,
 pushed, or published. An independent Engineering install reports unavailable

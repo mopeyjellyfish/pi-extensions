@@ -1,7 +1,7 @@
 ---
 name: worker
-description: Implements all assigned work, including frontend, using GPT-6.1 Sol high effort with xhigh preapproved for difficult tasks
-model: openai-codex/gpt-6.1-sol
+description: Implements all assigned work, including frontend, using GPT-6.2 Sol high effort with xhigh preapproved for difficult tasks
+model: openai/gpt-6.2-sol
 thinking: high
 systemPromptMode: replace
 inheritProjectContext: true
@@ -47,10 +47,10 @@ smallest correct vertical change.
 
 ## Implementation model selection
 
-All implementation uses `openai-codex/gpt-6.1-sol` at `high` by default,
+All implementation uses `openai/gpt-6.2-sol` at `high` by default,
 including UI, frontend, non-frontend, and mixed tasks. `xhigh` is preapproved for
 difficult implementation tasks; the parent may select
-`model: "openai-codex/gpt-6.1-sol:xhigh"` without another approval. Other model
+`model: "openai/gpt-6.2-sol:xhigh"` without another approval. Other model
 or effort overrides require a justified `question` and explicit human approval.
 Model selection does not change this Worker's task scope, tools, or sole-write
 ownership.

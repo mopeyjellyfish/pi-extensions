@@ -1,7 +1,7 @@
 ---
 name: utility
-description: Provides bounded uncategorized read-only support with fixed GPT-6.1 Sol low effort
-model: openai-codex/gpt-6.1-sol
+description: Provides bounded uncategorized read-only support with fixed GPT-6.2 Sol low effort
+model: openai/gpt-6.2-sol
 thinking: low
 systemPromptMode: replace
 inheritProjectContext: true

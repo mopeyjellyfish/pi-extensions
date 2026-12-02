@@ -152,7 +152,7 @@ describe("profile doctor", () => {
       })) {
         await writeFile(
           join(cwd, "agents", `${name}.md`),
-          `---\nname: ${name}\ndescription: Synthetic role\nmodel: openai-codex/gpt-6.1-sol\nthinking: ${thinking}\n---\nRole instructions\n`,
+          `---\nname: ${name}\ndescription: Synthetic role\nmodel: openai/gpt-6.2-sol\nthinking: ${thinking}\n---\nRole instructions\n`,
         );
       }
       const stalePath = join(root, ".agents", "worker.md");
@@ -174,13 +174,13 @@ describe("profile doctor", () => {
       expect(diagnostics[0]?.message).toContain("user");
       expect(diagnostics[0]?.message).toContain("openai-codex/gpt-6-astra");
       expect(diagnostics[0]?.message).toContain("medium");
-      expect(diagnostics[0]?.message).toContain("openai-codex/gpt-6.1-sol");
+      expect(diagnostics[0]?.message).toContain("openai/gpt-6.2-sol");
       expect(diagnostics[0]?.message).toContain("Rename or update");
       expect(await readFile(stalePath, "utf8")).toBe(stale);
       expect(await readFile(settingsPath, "utf8")).toBe(settings);
       await writeFile(
         stalePath,
-        stale.replace("openai-codex/gpt-6-astra:medium", "openai-codex/gpt-6.1-sol:high"),
+        stale.replace("openai-codex/gpt-6-astra:medium", "openai/gpt-6.2-sol:high"),
       );
       expect(await diagnoseProfile(settingsPath, configPath, cwd)).toEqual([
         expect.objectContaining({ file: stalePath, severity: "recommendation" }),

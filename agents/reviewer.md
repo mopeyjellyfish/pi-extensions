@@ -1,7 +1,7 @@
 ---
 name: reviewer
-description: Reviews a fixed document or diff in fresh context using GPT-6.1 Sol medium effort
-model: openai-codex/gpt-6.1-sol
+description: Reviews a fixed document or diff in fresh context using GPT-6.2 Sol medium effort
+model: openai/gpt-6.2-sol
 thinking: medium
 systemPromptMode: replace
 inheritProjectContext: true
@@ -50,7 +50,7 @@ fixed-document Go work, load the supplied `go-spec-reviewer` reference as well a
 applicable Go standards. Record unavailable methods honestly.
 Do not spawn subagents, edit, mutate a repository, or run QA gates. Both integrated
 and explicit `/code-review` fixed-diff lens modes use the configured
-`openai-codex/gpt-6.1-sol` model at medium effort.
+`openai/gpt-6.2-sol` model at medium effort.
 
 For fixed-diff Go review, apply `go` and `cobra-viper` only when their evidence
 applies: source, module, CLI, or Go-specific work, with Cobra/Viper reserved for
