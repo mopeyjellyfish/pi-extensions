@@ -99,7 +99,7 @@ By default, the result stays in Pi. `--comment` previews and authorizes one
 eligible, head-pinned GitHub `COMMENT` review with changed-line inline comments,
 or one short no-issues conversation comment. `--fix` reconstructs the exact
 reviewed tree in an isolated worktree and routes one local-only Worker. It uses
-GPT-6.1 Sol at high effort for all repairs, with xhigh preapproved for difficult
+GPT-6.2 Sol at high effort for all repairs, with xhigh preapproved for difficult
 work. Combined flags repair locally and defer all comments. Prompt guidance
 cannot technically enforce these model, tool, read-only, and mutation limits, so
 the workflow reports unavailable controls and verifies the final boundary.
@@ -175,26 +175,28 @@ fallback labels require a separate exact-set confirmation. It verifies issue
 creation before optional Project placement and reports a placement failure as
 partial success without a blind retry. Private/public boundaries fail closed.
 
-The human manually selects GPT-6 Astra at `high`, or `xhigh` for difficult Shape
-and planning work, as the preferred parent profile. Installation does not
-overwrite parent settings or install a global default. The six-agent child
-catalog uses these defaults:
+The opt-in [settings fragment](examples/pi-1/settings.json) selects GPT-6.2 Astra
+(`openai/gpt-6.2-astra`) at `medium` for fresh parent sessions after a manual
+merge. Installation does not overwrite parent settings. Select `high` explicitly
+for `--deep`, or `high`/`xhigh` for difficult Shape and planning work. Existing
+sessions retain their saved model and effort. The six-agent child catalog uses
+these defaults:
 
 | Agent        | Model       | Thinking | Role and tools                                             |
 | ------------ | ----------- | -------- | ---------------------------------------------------------- |
-| `worker`     | GPT-6.1 Sol | high     | all implementation, including UI and frontend              |
-| `researcher` | GPT-6.1 Sol | low      | bounded read-only repository or primary-source research    |
-| `qa`         | GPT-6.1 Sol | medium   | bounded read-only acceptance and repeatable browser checks |
-| `reviewer`   | GPT-6.1 Sol | medium   | formal read-only code review and design review             |
-| `git`        | GPT-6.1 Sol | medium   | authorized Git delivery and conflict repair                |
-| `utility`    | GPT-6.1 Sol | low      | bounded read-only or mechanical support                    |
+| `worker`     | GPT-6.2 Sol | high     | all implementation, including UI and frontend              |
+| `researcher` | GPT-6.2 Sol | low      | bounded read-only repository or primary-source research    |
+| `qa`         | GPT-6.2 Sol | medium   | bounded read-only acceptance and repeatable browser checks |
+| `reviewer`   | GPT-6.2 Sol | medium   | formal read-only code review and design review             |
+| `git`        | GPT-6.2 Sol | medium   | authorized Git delivery and conflict repair                |
+| `utility`    | GPT-6.2 Sol | low      | bounded read-only or mechanical support                    |
 
-All six roles use `openai-codex/gpt-6.1-sol`. **Worker uses `high` for all
+All six roles use `openai/gpt-6.2-sol`. **Worker uses `high` for all
 implementation**, including small UI fixes, styling, components, client state,
 frontend data wiring, accessibility, frontend tests, non-frontend code, and mixed
 tasks. Worker `high` and `xhigh` are preapproved for any implementation. For
 difficult tasks, the parent may select
-`model: "openai-codex/gpt-6.1-sol:xhigh"` without another approval. This uses the
+`model: "openai/gpt-6.2-sol:xhigh"` without another approval. This uses the
 same `worker` and keeps one writer; it does not add another agent. Researcher
 and Utility use `low` for latency. QA remains a separate Sol-medium role.
 Required review runs in a fresh Sol-medium Reviewer context, regardless of the
@@ -225,10 +227,45 @@ model or effort overrides require a justified `question` and explicit human
 approval; difficulty or a failed command never selects an unapproved escalation
 automatically. Ambiguous routing also uses `question`.
 
-Claude Code and OpenAI Codex must already be signed in. The preferred Astra
-planning profile is a manual choice, not an installed default. The following
-alternative `claude-bridge` parent belongs in `~/.pi/agent/settings.json` and
-cannot call `AskClaude`:
+For chat, authenticate the `openai` provider through Pi's `/login` using its
+supported ChatGPT subscription or API-key flow. Do not substitute `openai-codex`
+for this chat profile. The optional `image_generation` tool separately requires
+Pi's existing `openai-codex` subscription OAuth; it does not accept Platform API
+keys. See [image generation](packages/frontend-developer/README.md#image-generation).
+Claude Code must also be signed in when you use the bridge.
+
+The pinned Pi 1.0.3 bundled catalog does not include these 6.2 models. Its native
+catalog refresh also returns an older catalog for that client version; do not
+assume `npm exec -- pi update --models` makes them available. Pi 1.7 lists both
+models in its current catalog. Check the host you will actually run:
+
+```sh
+pi --version
+pi --list-models gpt-6.2
+# Check the repository-pinned host separately:
+npm exec -- pi --list-models gpt-6.2
+```
+
+To keep Pi 1.0.3, manually merge the two verified chat model entries from the
+[current OpenAI catalog](https://pi.dev/api/models/providers/openai) into
+`~/.pi/agent/models.json` at `providers.openai.models`. Use `models`, not
+`modelOverrides`: the latter cannot add an unknown model ID. Keep the exact
+`gpt-6.2-astra` and `gpt-6.2-sol` IDs, `openai-responses` API, base URL, reasoning,
+thinking-level map, input limits, token limits, pricing, and compatibility
+metadata from that catalog. Preserve existing entries and `openai` authentication;
+do not create an `openai-codex` alias, add credentials to this file, or guess
+metadata. This is an opt-in local catalog configuration, not an installed file or
+dependency upgrade. The pinned host can load these entries and select Astra at
+medium, but discovery does not prove live inference or support for newer provider
+features. Validate authentication and a real request separately before use.
+
+Confirm that both models appear under `openai` before starting work. Pi can
+select another available model when a saved default is unavailable, so verify
+the active parent. An explicit selection is
+`pi --provider openai --model gpt-6.2-astra --thinking medium`.
+
+The following alternative `claude-bridge` parent belongs in
+`~/.pi/agent/settings.json` and cannot call `AskClaude`:
 
 ```json
 {
@@ -306,9 +343,12 @@ extension controls in
 
 The aggregate supplies six packaged roles: Worker, Researcher, Utility, QA,
 Reviewer, and Git. Additional user agents remain available. The versioned
-[settings fragment](examples/pi-1/settings.json) disables only `pi-subagents`
-built-in roles. Manually merge it into `~/.pi/agent/settings.json`; do not replace
-existing settings. Manually merge the
+[settings fragment](examples/pi-1/settings.json) selects the fresh-parent defaults
+and disables only `pi-subagents` built-in roles. Manually merge the fields you
+want into `~/.pi/agent/settings.json`; do not replace existing settings, package
+entries, or unrelated preferences. An existing per-model `modelThinkingLevels`
+entry or scoped-model setting can take precedence over the default effort or
+model; inspect these if a fresh session does not use Astra at medium. Manually merge the
 [subagent configuration](examples/pi-1/subagent-config.json) into
 `~/.pi/agent/extensions/subagent/config.json`.
 

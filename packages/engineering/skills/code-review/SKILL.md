@@ -29,8 +29,8 @@ direct-parent integrated fallback. Never claim independent evidence from it.
 Risk selects whether review is needed, not automatic deep orchestration.
 
 Only explicit `--deep` selects five lenses plus a scorer. For that route require
-an `openai-codex/gpt-6-astra` parent at high effort, five fresh configured
-`openai-codex/gpt-6.1-sol` medium Reviewer runs, and one fresh configured Sol-low
+an `openai/gpt-6.2-astra` parent at high effort, five fresh configured
+`openai/gpt-6.2-sol` medium Reviewer runs, and one fresh configured Sol-low
 Utility scorer. If those capabilities are unavailable, report the unmet route.
 Do not silently substitute or escalate to deep after difficulty or a finding.
 
@@ -92,7 +92,7 @@ inline. Do not launch lenses or a scorer.
 
 ### Deep route only: launch five fixed-diff lenses
 
-The parent launches all five runs in parallel, with fresh context. Each run uses the configured Reviewer contract on `openai-codex/gpt-6.1-sol` at medium effort and states `Review mode: fixed-diff lens`. Assign exactly one lens:
+The parent launches all five runs in parallel, with fresh context. Each run uses the configured Reviewer contract on `openai/gpt-6.2-sol` at medium effort and states `Review mode: fixed-diff lens`. Assign exactly one lens:
 
 1. **Intent and Standards** — accepted intent, target-repository instructions, and applicable Go or TypeScript standards.
 2. **Correctness and risk** — changed-line correctness, security, performance, and edge cases.
@@ -130,7 +130,7 @@ Review runs do not build, test, lint, type-check, run coverage, run smoke checks
 
 For `--deep`, after all five runs return, the Astra parent joins the complete results. Deduplicate candidates that have the same cause and consequence. Preserve the strongest evidence and all relevant axes. Exclude pre-existing issues, unchanged-line concerns, speculative risks, tool-reported issues, general improvements, and style preferences that no repository rule requires.
 
-For `--deep`, send the complete deduplicated candidate set and fixed evidence to one fresh configured Utility scorer on `openai-codex/gpt-6.1-sol` at low effort. The scorer is read-only, cannot fan out, and returns one score per candidate. Use this rubric:
+For `--deep`, send the complete deduplicated candidate set and fixed evidence to one fresh configured Utility scorer on `openai/gpt-6.2-sol` at low effort. The scorer is read-only, cannot fan out, and returns one score per candidate. Use this rubric:
 
 - **0** — false positive, pre-existing, outside the diff, or no evidence.
 - **25** — mostly speculative. Key facts or a practical consequence are missing.

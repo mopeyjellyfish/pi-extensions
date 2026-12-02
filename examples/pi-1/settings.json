@@ -1,1 +1,6 @@
-{ "subagents": { "disableBuiltins": true } }
+{
+  "defaultProvider": "openai",
+  "defaultModel": "gpt-6.2-astra",
+  "defaultThinkingLevel": "medium",
+  "subagents": { "disableBuiltins": true }
+}

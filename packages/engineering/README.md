@@ -86,7 +86,7 @@ write, run QA gates, or fan out. Risk selection does not automatically choose de
 request after a final unchanged-head check. Findings produce one `COMMENT`
 review with changed-line inline comments. A zero-finding result produces one
 short conversation comment. `--fix` reconstructs the exact reviewed tree in an
-isolated worktree and gives retained findings to one configured Worker on GPT-6.1
+isolated worktree and gives retained findings to one configured Worker on GPT-6.2
 Sol at high effort for all repairs, with xhigh preapproved for difficult work. The command does
 not commit, push, or publish repairs. Combined flags fix locally and defer every
 comment until a published head receives a new review.

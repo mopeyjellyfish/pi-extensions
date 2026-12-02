@@ -77,7 +77,7 @@ async function diagnoseEffectiveRoles(cwd: string): Promise<Diagnostic[]> {
   };
   const { agents } = discoverAgents(cwd, "both");
   const diagnostics: Diagnostic[] = [];
-  const model = "openai-codex/gpt-6.1-sol";
+  const model = "openai/gpt-6.2-sol";
   const roles = {
     worker: "high",
     researcher: "low",

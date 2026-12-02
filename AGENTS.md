@@ -23,10 +23,11 @@ may be specific to this repository.
 
 ## Subagent execution profiles
 
-Start with the parent. The human manually selects GPT-6 Astra at `high`, or
-`xhigh` for difficult Shape and planning work; installation does not set a global
-parent default or overwrite parent settings. All six private child roles use
-GPT-6.1 Sol (`openai-codex/gpt-6.1-sol`). Worker uses `high` for all implementation,
+Start with the parent. The opt-in settings fragment selects GPT-6.2 Astra
+(`openai/gpt-6.2-astra`) at `medium` for fresh sessions after a manual merge;
+installation does not overwrite parent settings. Select `high` explicitly for
+`--deep`, or `high`/`xhigh` for difficult Shape and planning work. All six private
+child roles use GPT-6.2 Sol (`openai/gpt-6.2-sol`). Worker uses `high` for all implementation,
 including UI, frontend, non-frontend, and mixed tasks; `xhigh` is preapproved for
 difficult implementation tasks. Reviewer, QA, and Git use `medium`; Researcher
 and Utility use `low` for latency. Use a fresh Sol Reviewer context for formal
@@ -211,7 +212,7 @@ mutation for an eligible open pull request after a final unchanged-head check.
 Use one `COMMENT` review with changed-line inline comments, or one short
 no-issues conversation comment. Refetch and report the canonical URL. `--fix`
 reconstructs the exact reviewed tree in an isolated worktree and uses one Worker
-for retained findings. All repairs use configured Worker on GPT-6.1 Sol at high
+for retained findings. All repairs use configured Worker on GPT-6.2 Sol at high
 effort; xhigh is preapproved for difficult work. Do not commit, push, or publish repairs. Combined flags
 fix locally and defer all comments. Prompt text cannot technically enforce
 models, tools, read-only behavior, or mutation limits. Report unavailable
