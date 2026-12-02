@@ -81,12 +81,19 @@ newer. Most analysis helpers need only the standard library. Run their
   only when optimization is requested. Review and authorize that optional
   download first; `--dry-run` prints the command without downloading. KTX2 needs
   the optional `ktx` CLI; without it the helper reports a WebP fallback.
+  On Windows, it uses npm's JS CLI beside Node without a shell, or fails closed
+  if that entry is unavailable. Configurator output is staged and verified
+  before publication. Structural rewrites or external sidecars cause rejection
+  without replacing the destination; use self-contained GLB output. The
+  conservative check can also reject harmless structural normalization.
 - `convert_blender.py` runs inside Blender and needs its `bpy` module. Blender
   importer support varies by version. Never load an untrusted `.blend` file
   without reviewing the tool's execution risks.
 - `fetch_polyhaven_cc0.py` uses the Poly Haven API only for requested searches
   or downloads. Its self-test is offline. Downloaded asset licenses and
   attribution remain separate from this package's license.
+  Downloads replace their destination atomically only after verification;
+  failures preserve the previous file and remove the temporary download.
 - Native PNG and WAV diagnostics need no pip packages. Image inputs outside
   their native support can need ImageMagick (`magick`); read the selected helper.
 - Browser/Three.js examples are target-project templates, not Node programs.

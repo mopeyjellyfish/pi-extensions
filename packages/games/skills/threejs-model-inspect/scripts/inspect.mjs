@@ -12,6 +12,8 @@ import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { DRACO_PATH, BASIS_PATH } from "../assets/decoder-paths.mjs";
+
 const GLB_MAGIC = 0x46_54_6c_67;
 const CHUNK_JSON = 0x4e_4f_53_4a;
 const CHUNK_BIN = 0x00_4e_49_42;
@@ -46,7 +48,7 @@ const LOADER_EXTENSIONS = new Set([
 const DECODERS = {
   KHR_draco_mesh_compression: {
     name: "DRACOLoader",
-    wiring: "loader.setDRACOLoader(new DRACOLoader())",
+    wiring: `loader.setDRACOLoader(new DRACOLoader().setDecoderPath(new URL('${DRACO_PATH}', import.meta.resolve('three')).href))`,
   },
   EXT_meshopt_compression: {
     name: "MeshoptDecoder",
@@ -58,7 +60,7 @@ const DECODERS = {
   },
   KHR_texture_basisu: {
     name: "KTX2Loader",
-    wiring: "loader.setKTX2Loader(new KTX2Loader().detectSupport(renderer))",
+    wiring: `loader.setKTX2Loader(new KTX2Loader().setTranscoderPath(new URL('${BASIS_PATH}', import.meta.resolve('three')).href).detectSupport(renderer))`,
   },
 };
 
@@ -123,7 +125,7 @@ async function readUri(uri, baseDir) {
  * @param {string} path
  * @returns {Promise<{ json: any, buffers: (Buffer | null)[], fileBytes: number, container: string, externalBytes: number, missing: string[] }>}
  */
-async function loadAsset(path) {
+export async function loadAsset(path) {
   const data = await readFile(path);
   const baseDir = dirname(path);
   let json;

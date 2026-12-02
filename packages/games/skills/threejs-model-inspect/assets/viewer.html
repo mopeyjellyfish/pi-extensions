@@ -148,6 +148,7 @@
       import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
       import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+      import { configureDecoders } from "./decoder-paths.mjs";
 
       const params = new URLSearchParams(location.search);
       const captureMode = params.get("capture");
@@ -166,10 +167,11 @@
       scene.environment = params.get("env") === "0" ? null : environment;
       const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
 
-      const loader = new GLTFLoader()
-        .setDRACOLoader(new DRACOLoader())
-        .setMeshoptDecoder(MeshoptDecoder)
-        .setKTX2Loader(new KTX2Loader().detectSupport(renderer));
+      const loader = configureDecoders(
+        new GLTFLoader(),
+        { DRACOLoader, KTX2Loader, MeshoptDecoder, renderer },
+        import.meta.resolve("three"),
+      );
 
       /**
        * Records an error for the panel, the console and capture results.
