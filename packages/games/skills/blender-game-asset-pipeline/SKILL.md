@@ -18,6 +18,12 @@ This skill defines a repeatable headless Blender pipeline plus two zero-dependen
 - `scripts/box_score.py` — Audits any `.glb` binary for programmer-box geometry, inverted normals, and missing UVs.
 - `scripts/fetch_polyhaven_cc0.py` — Searches and downloads CC0 scanned PBR texture sets & HDRI skies from Poly Haven with MD5 verification, real-world physical meter dimensions, and automatic `ATTRIBUTION.md` logging.
 
+For authored surface families, read
+[material look development](references/material-look-development.md) before
+building the kit. It covers swatches, texture scale, baking, export wiring, and
+target-renderer proof. Resolve `game-art-direction` for a missing visual brief
+and `threejs-environment-art` for runtime world assembly, not for the bake.
+
 ---
 
 ## 1. Anti-Box Modeling Rules in Headless Blender (`bpy`)

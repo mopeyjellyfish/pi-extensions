@@ -62,8 +62,9 @@ proof honestly.
 
 For game creation or game development, resolve installed `game-development`
 before implementation. It selects only task-supported gameplay, engine, asset,
-audio, and proof methods. Carry those selected names and resolved portable
-paths into `implement`; do not preload a game catalog. Resolve `rust-wasm`
+art direction, world art, effects, audio, and proof methods. Carry those
+selected names and resolved portable paths into `implement`. Do not preload
+a game catalog. Resolve `rust-wasm`
 only for actual Rust-to-WebAssembly work or an explicit request for that
 boundary, never for a browser game or unrelated toolchain evidence alone.
 A stated CPU-heavy simulation requirement in a new unconstrained web game is

@@ -95,6 +95,11 @@ small exported handles. Convert once, then do bulk work in Rust.
   matches the public API. Do not serialize JSON text only to cross the same
   in-process boundary.
 
+For a browser game with a Rust simulation, read
+[game simulation snapshots](game-simulation-bridge.md) for a fixed-step,
+batched contract and proof of snapshot lifetime. This reference does not
+assume a game or a specific renderer.
+
 Map expected failures to `Result`. For a synchronous exported function,
 `Err(JsValue)` becomes a thrown JavaScript value. For an exported `async fn`,
 it becomes a rejected `Promise`. Give consumers a stable error object or code;

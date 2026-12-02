@@ -27,17 +27,23 @@ Capture five standard isolation views at matched camera framing:
 
 **Gap-to-layer attribution matrix:**
 
-| Observed gap                                       | Owning layer                                                                                      | Verification check                                                |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Wrong count, proportion, or silhouette position    | Geometry or camera (`$threejs-procedural-geometry`, `$threejs-camera-direction`)                  | Blockout overlay at solved camera; clay view                      |
-| Surface reads flat despite lots of detail          | Geometry (detail `< 3 px` footprint, unbroken flat plane) or shadows (relief `< texel + bias`)    | Pixel footprint vs relief depth; `8×8` local contrast in clay     |
-| Wrong color across both lit and shaded areas       | Material albedo (`$threejs-procedural-materials`)                                                 | Albedo-only region mean against target                            |
-| Wrong brightness in light only or shade only       | Lighting ratio (`$threejs-lighting-and-gi`)                                                       | Lit-to-shade ratio on one material                                |
-| Recesses and alcoves read too bright               | Unoccluded indirect light (`$threejs-lighting-and-gi`, `$threejs-screen-space-ambient-occlusion`) | Probe-grid / AO isolation view                                    |
-| Grey veil, washed-out blacks                       | Atmosphere/post veil or excess fill (`$threejs-atmosphere-aerial-perspective`, `$threejs-bloom`)  | Toggle fog, height fog, cloud haze, bloom, black lift; check `p1` |
-| Wrong saturation globally vs in one material class | Tone map/grade vs material/bounce (`$threejs-exposure-color-grading`)                             | Pre-grade vs final saturation per class                           |
-| Glow halo too wide or narrow                       | Sky Mie aureole vs bloom radius (`$threejs-atmosphere-aerial-perspective`, `$threejs-bloom`)      | `measure.py --glow` profile at `10 / 25 / 50 / 90 / 140 px`       |
-| Grain, trails, shimmer, or popping in motion only  | Temporal stability (`$threejs-temporal-stability`)                                                | Stepped fixed-`dt` frames + pass toggles                          |
+| Observed gap                                       | Owning layer                                                                                   | Verification check                                            |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Wrong count, proportion, or silhouette position    | `threejs-environment-art` for world composition, `threejs-camera-direction` for projection     | Blockout overlay at solved camera and clay view               |
+| Surface reads flat despite lots of detail          | Geometry (detail `< 3 px` footprint, unbroken flat plane) or shadows (relief `< texel + bias`) | Pixel footprint vs relief depth; `8×8` local contrast in clay |
+| Wrong color across both lit and shaded areas       | Existing material: inspect base color, its map, and the texture color space first              | Albedo-only region mean against target                        |
+| Wrong brightness in light only or shade only       | Lighting ratio (`$threejs-lighting-and-gi`)                                                    | Lit-to-shade ratio on one material                            |
+| Recesses and alcoves read too bright               | Unoccluded indirect light (`threejs-lighting-and-gi`) or the project's contact AO pass         | Probe-grid or AO isolation view                               |
+| Grey veil, washed-out blacks                       | Atmosphere, post-processing, or excess fill                                                    | Toggle fog, cloud haze, bloom, and black lift. Check `p1`     |
+| Wrong saturation globally vs in one material class | Tone map/grade vs material/bounce (`$threejs-exposure-color-grading`)                          | Pre-grade vs final saturation per class                       |
+| Glow halo too wide or narrow                       | Separate sky scattering from the project's bloom pass                                          | `measure.py --glow` profile at `10 / 25 / 50 / 90 / 140 px`   |
+| Grain, trails, shimmer, or popping in motion only  | Temporal stability (`$threejs-temporal-stability`)                                             | Stepped fixed-`dt` frames + pass toggles                      |
+
+For an albedo mismatch, use `blender-game-asset-pipeline` only when the baked
+asset owns the error. Use `webgpu-threejs-tsl` only when an existing node
+material owns it. If the material, map binding, or texture color space is
+wrong in the scene, fix that input without changing the asset pipeline or
+adding a node graph.
 
 **Raycast pixel verification:** before editing a material or light in a mismatching region, cast a ray from the camera through the mismatching pixel coordinates to verify which mesh actually occupies that pixel (preventing wasted edits on a background wall occluded by foliage or transparent glass).
 
@@ -68,7 +74,7 @@ When a metric agrees while the eye still sees an obvious discrepancy, the metric
 
 ## Visual flicker sweep and single-sided clay checks
 
-- **Sub-pixel flicker sweep:** capture `8–24` views (hero, multi-height orbits, junction close-ups) with post-processing and temporal accumulation off. Render frame A, nudge camera position by `~0.3 px` of screen motion, render frame B, and inspect `|A - B|`. Isolated pixels flipping sharply between two surface colors along edges or rims confirm visible z-fighting; raycast the cluster and fix the geometry class at its generator (`$threejs-procedural-geometry`).
+- **Sub-pixel flicker sweep:** capture `8–24` views (hero, multi-height orbits, junction close-ups) with post-processing and temporal accumulation off. Render frame A, nudge the camera by `~0.3 px` in screen space, render frame B, and inspect `|A - B|`. If isolated pixels flip sharply between two surface colors along edges or rims, raycast the cluster. Fix the overlapping surfaces in the asset or scene generator.
 - **Single-sided clay sign-off:** inspect structural geometry with `THREE.FrontSide` uniform clay material from hero + `4+` orbit angles and both sides of thin walls/openings; `THREE.DoubleSide` hides inverted faces and missing wall backs.
 
 ## Cost by redesign
@@ -76,7 +82,7 @@ When a metric agrees while the eye still sees an obvious discrepancy, the metric
 When profiling shows a feature exceeds the target frame budget, optimize by **architectural redesign** that preserves the real phenomenon — never by slashing resolution/detail across the board, deleting required physics, or substituting fake stand-ins:
 
 - **Bake static transport:** bake static shadows (`autoUpdate = false`), static terrain self-shadowing, irradiance probe grids (`LightProbeGrid`), and slowly changing sky/far-cloud panoramas.
-- **Structural real-time LOD:** reduce the same generator cleanly by projected pixel size (`$threejs-procedural-vegetation`, `$threejs-terrain-and-landscapes`).
+- **Structural real-time LOD:** reduce detail by projected pixel size while retaining outline and coverage. Use `threejs-environment-art` for the dressing and tier transition.
 - **Clean reduced-resolution / amortised passes:** only when paired with bilateral upsampling, direction-correct disocclusion fallbacks, and a full-quality path for stills (`$threejs-temporal-stability`).
 
 ## Observed limits and defects

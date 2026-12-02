@@ -74,6 +74,52 @@ material.emissiveNode = color(0xff0000).mul(2.0);
 material.emissiveNode = texture(emissiveMap);
 ```
 
+### Baked baseline and runtime variation
+
+Start with a working glTF or standard PBR material. Keep base color and
+emissive color images in their source color space. Sample roughness, metalness,
+normals, and masks as data, without sRGB decoding. Preserve baked UV sets and
+texture transforms. Do not convert a complete GLB material into a node graph
+just to change a supported PBR factor.
+
+Use nodes for a change that the exported material cannot express. For example,
+the target needs a grime layer to respond to a runtime setting. On a new
+material whose sample textures share UVs, use the same mask for the albedo and
+roughness blend. Keep the base material readable when grime is off.
+
+```javascript
+import { MeshStandardNodeMaterial, NoColorSpace, SRGBColorSpace } from "three/webgpu";
+import { float, mix, texture, uniform } from "three/tsl";
+
+// Set these on freshly loaded textures before their first upload.
+paintMap.colorSpace = SRGBColorSpace;
+grimeMap.colorSpace = SRGBColorSpace;
+grimeMask.colorSpace = NoColorSpace;
+
+const material = new MeshStandardNodeMaterial();
+const amount = uniform(0.0);
+const coverage = texture(grimeMask).r.mul(amount).saturate();
+material.colorNode = mix(texture(paintMap).rgb, texture(grimeMap).rgb, coverage);
+material.roughnessNode = mix(float(0.34), float(0.72), coverage);
+material.metalness = 0;
+// Set amount.value in the application without rebuilding the graph.
+```
+
+Use separate baked masks for different physical causes, such as chipped paint,
+wetness, and drain stains. Do not drive every channel with the same noise.
+For wear fixed to a moving object, use UVs or local coordinates. For a continuous
+field shared across static modules, use stable world coordinates and document
+the scale in world units. Filter fine normals and roughness at distance. Measure
+any extra samples and triplanar cost before using them on large or repeated
+surfaces.
+
+Verify the target Three.js revision and backend. Compare a fixed neutral view
+at `amount = 0` and `amount = 1`, then orbit under the intended lighting.
+Isolate color, mask, and roughness if the result is ambiguous. Check seams,
+grazing highlight width, and shimmer at play distance. If the lowest supported
+renderer cannot use the graph, use the baked material and record which
+variation is lost. A gameplay cue must not depend on that variation.
+
 ### Normal Mapping
 
 ```javascript

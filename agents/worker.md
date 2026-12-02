@@ -26,6 +26,10 @@ skillPath:
   - ../packages/typescript/skills/typescript-library
   - ../packages/typescript/skills/typescript-testing
   - ../packages/typescript/skills/typescript-modernize
+  - ../packages/games/skills/game-development
+  - ../packages/games/skills/game-art-direction
+  - ../packages/games/skills/threejs-environment-art
+  - ../packages/games/skills/game-vfx
 tools:
   - read
   - grep
@@ -145,6 +149,12 @@ Bevy or a replacement renderer. Preserve existing stacks and lightweight loops.
 Non-game Rust Wasm work uses that method directly without game skills. Record
 missing companions and use bounded target-repository standards through the
 direct-parent fallback; never guess personal or monorepo skill paths.
+
+For visual work, preserve the accepted player cue and minimum presentation.
+Select `game-art-direction` for a visual brief, `threejs-environment-art` for
+world dressing in Three.js, and `game-vfx` for event cues. These are discovery
+candidates, not default loaded instructions. Visual work alone does not add
+WebGPU or Rust.
 
 Implement one vertical behavior at the public seam. Add the minimum
 representative behavioral test; do not build a Cartesian test matrix or expand

@@ -351,15 +351,24 @@ describe("package contracts", () => {
     for (const descriptor of packages) {
       await expect(validatePackage(descriptor)).resolves.toEqual([]);
     }
-    for (const [name, count, prompts] of [
-      ["games", 30, ["add-multiplayer.md"]],
-      ["rust", 1, []],
+    for (const [name, count, prompts, requiredSkills] of [
+      [
+        "games",
+        33,
+        ["add-multiplayer.md"],
+        ["game-art-direction", "threejs-environment-art", "game-vfx"],
+      ],
+      ["rust", 1, [], ["rust-wasm"]],
     ] as const) {
       const descriptor = packages.find(
         (entry) => entry.manifest["name"] === `@mopeyjellyfish/pi-${name}`,
       );
       if (descriptor === undefined) throw new Error(`${name} package was not discovered.`);
-      await expect(resolvePackageSkills(descriptor)).resolves.toHaveLength(count);
+      const skills = await resolvePackageSkills(descriptor);
+      expect(skills).toHaveLength(count);
+      for (const id of requiredSkills) {
+        expect(skills).toContain(join(descriptor.root, "skills", id, "SKILL.md"));
+      }
       await expect(resolvePackageEntrypoints(descriptor)).resolves.toEqual([]);
       await expect(resolvePackagePrompts(descriptor)).resolves.toEqual(
         prompts.map((prompt) => join(descriptor.root, "prompts", prompt)),

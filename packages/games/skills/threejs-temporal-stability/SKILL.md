@@ -42,4 +42,8 @@ Read [references/motion-bisection-and-plausibility.md](references/motion-bisecti
 
 ## Routing boundary
 
-This skill owns general frame-to-frame stability, AA policy, guard bands, amortised/accumulated pass contracts, and motion bisection across the whole renderer. Use `$threejs-temporal-surfaces` for view-aligned screen-space persistent effects (touch-history frost, wet-window rain droplets); `$threejs-procedural-animation` for authored transform timelines, docking, springs, and quaternions; `$threejs-image-pipeline` for multi-pass render-target ownership; `$threejs-volumetric-clouds` for cloud-specific temporal upscaling; and `$threejs-visual-validation` for deterministic capture harnesses and quantitative image metrics.
+This skill owns frame-to-frame stability, antialiasing, guard bands,
+amortised passes, and motion bisection. Use `threejs-visual-validation` for
+deterministic captures and image metrics. For node-based pass contracts, see
+`webgpu-threejs-tsl` when the target uses it. Follow the project's surface
+history, cloud, and animation implementations for mechanism-specific work.

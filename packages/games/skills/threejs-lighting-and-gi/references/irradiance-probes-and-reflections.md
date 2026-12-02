@@ -17,7 +17,7 @@ Use this reference to replace glowing unoccluded fill with spatially varying ind
 
 A `HemisphereLight` or global `scene.environment` illuminates every surface as if it stood under an unobstructed open sky. As a result, alcoves, loggias, overhangs, undersides of vehicles, and interior rooms glow nearly as brightly as exposed rooftops, and grounded objects appear pasted onto floors.
 
-Contact AO (`$threejs-screen-space-ambient-occlusion`) only solves small-scale crevices (`0.3–2.0 m`). Large-scale sky occlusion and colored inter-reflection (warm sunlit stone bouncing into shaded soffits, red brick tinting adjacent walls, practical lamps warming ceilings) require **spatially varying occluded indirect light**.
+Contact AO only solves small-scale crevices (`0.3–2.0 m`). Large-scale sky occlusion and colored inter-reflection (warm sunlit stone bouncing into shaded soffits, red brick tinting adjacent walls, practical lamps warming ceilings) require **spatially varying occluded indirect light**.
 
 ## GPU-baked irradiance probe grids
 
@@ -101,13 +101,13 @@ Screen-space global illumination (SSGI) only bounces radiance from surfaces curr
 
 Choose one explicit reflection mechanism per surface class rather than forcing one technique everywhere:
 
-| Surface class                                         | Recommended method                                                                                                     | Key implementation requirements                                                                                                               |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Large flat floors (polished stone, wet plaza, marble) | Planar mirror render (TSL `reflector`)                                                                                 | Mirror camera across floor plane, clip geometry below the plane, blur by roughness using mips, clamp normal-map UV distortion near wall bases |
-| Open ocean and bounded water                          | Waterline-clipped planar mirror + slope-integrated sky reflection (`$threejs-spectral-ocean`, `$threejs-water-optics`) | Clip strictly at waterline; integrate across wave slope distribution                                                                          |
-| Hero glossy objects (vehicles, chrome, glass, gems)   | Local cube probe or box-projected reflection probe                                                                     | Update **all `6` faces every frame** when surroundings move; never rotate one face per frame                                                  |
-| General matte-to-satin scene surfaces                 | Sun-stripped environment map (`scene.environment`) + local probes                                                      | Attenuate indoor specular IBL using probe irradiance or AO so shaded glass does not reflect bright open sky                                   |
-| Screen-space reflections (SSR)                        | Secondary enhancement only                                                                                             | Require a `15–20%` guard band (`$threejs-temporal-stability`) and a matched local-probe fallback so reflections never vanish at screen edges  |
+| Surface class                                         | Recommended method                                                   | Key implementation requirements                                                                                                               |
+| ----------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Large flat floors (polished stone, wet plaza, marble) | Planar mirror render (TSL `reflector`)                               | Mirror camera across floor plane, clip geometry below the plane, blur by roughness using mips, clamp normal-map UV distortion near wall bases |
+| Open ocean and bounded water                          | Waterline-clipped planar mirror plus slope-integrated sky reflection | Use the project's water system. Clip at the waterline and integrate across the wave slope distribution                                        |
+| Hero glossy objects (vehicles, chrome, glass, gems)   | Local cube probe or box-projected reflection probe                   | Update **all `6` faces every frame** when surroundings move; never rotate one face per frame                                                  |
+| General matte-to-satin scene surfaces                 | Sun-stripped environment map (`scene.environment`) + local probes    | Attenuate indoor specular IBL using probe irradiance or AO so shaded glass does not reflect bright open sky                                   |
+| Screen-space reflections (SSR)                        | Secondary enhancement only                                           | Require a `15–20%` guard band (`$threejs-temporal-stability`) and a matched local-probe fallback so reflections never vanish at screen edges  |
 
 ## Reflection content and clipping invariants
 

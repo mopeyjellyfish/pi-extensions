@@ -118,6 +118,12 @@ request for that boundary selects
 `rust-wasm`; browser games and unrelated Wasm dependencies do not. Non-game
 Rust Wasm work selects the Rust skill directly. Missing companions use the
 reported, bounded target-repository fallback.
+
+Art direction defines visual rules from player decisions. Three.js environment
+art applies those rules to a playable world, and game VFX communicates events.
+Those methods do not select WebGPU or Rust by themselves. Visual validation
+and performance own proof of cue readability and first-play or tier cost.
+
 For new unconstrained high-quality 2D and 3D web games, prefer Three.js rendering
 and applicable Blender asset authoring. A stated CPU-heavy simulation
 requirement is affirmative design evidence for Rust/Wasm before `.rs` files
@@ -126,6 +132,8 @@ an ECS, not the full Bevy engine. JavaScript owns browser input/rendering; Rust
 uses fixed steps and batched interop. Measure simulation, transfer, and render
 budgets on target devices. Preserve existing stacks and lightweight loops;
 architecture is not a quality guarantee.
+The Rust package owns the game snapshot reference for layout, lifetime, and
+release-build parity and timing when a Rust simulation bridge is selected.
 
 The `/code-review [target] [--deep] [--comment] [--fix]` prompt is a thin entry
 to the Engineering method. Ordinary review uses one integrated fixed-diff pass

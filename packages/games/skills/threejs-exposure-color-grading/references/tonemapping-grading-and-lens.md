@@ -94,11 +94,13 @@ For photographic targets, apply subtle camera traits last so the viewer feels op
 | Lateral chromatic aberration | Radial wavelength magnification            | Scale R/B radially by `±0.05–0.2%` from frame center                                                    | Zero at center, faint fringe only at corners; never a uniform RGB offset                              |
 | Vignette                     | Cos⁴ lens falloff                          | Smooth elliptical radial darkening toward corners                                                       | Gentle frame edge; never a heavy dark ring                                                            |
 | Sensor noise                 | Photon + read noise (strongest in shadows) | Luminance-weighted fine grain (stronger in shadows, minimal in highlights), varied cleanly per frame    | Never crawl/pattern; never layer film grain over visible render noise (`$threejs-temporal-stability`) |
-| Veiling glare                | Lens scatter from extreme HDR sources      | Wide, low-energy bloom above high HDR threshold (`$threejs-bloom`)                                      | Never wash or grey blacks across the frame                                                            |
+| Veiling glare                | Lens scatter from extreme HDR sources      | Wide, low-energy bloom above a high HDR threshold                                                       | Never wash or grey blacks across the frame                                                            |
 | Halation                     | Film/sensor scatter around bright edges    | Faint warm halo on high-contrast bright-to-dark edges                                                   | Optional; use only when target aesthetic warrants it                                                  |
 | Depth of field               | Finite aperture                            | Computed from true pixel depth; emissive/glow sprites must carry their own depth or composite after DOF | Omit DOF on all-in-focus targets                                                                      |
 
-**Avoid unless explicitly requested by the visual target:** artificial sunbursts, aperture diffraction spikes, lens-flare ghost chains (route deliberate filmic lens flares to `$threejs-procedural-vfx`), dirty-lens overlays, and heavy noise hiding unconverged renders.
+**Avoid unless explicitly requested by the visual target:** artificial
+sunbursts, aperture diffraction spikes, lens-flare ghost chains, dirty-lens
+overlays, and heavy noise hiding unconverged renders.
 
 ## Observed limits and defects
 

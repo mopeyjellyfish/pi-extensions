@@ -8,6 +8,7 @@ and explicit GPU budgets.
 
 - Acceptance principle
 - Visual contract
+- Player cue check
 - Required inspection controls
 - Mechanism-specific evidence
 - No-post and isolation gates
@@ -72,6 +73,31 @@ When matching a supplied visual reference, record the mechanisms that create
 its identity and every deliberate divergence in backend, resolution, asset,
 scale, or composition. Do not substitute a generic category match for the
 specific visual contract.
+
+## Player cue check
+
+For a playable art change, run the action in the live game. Write the player
+decision and the cue that proves it is readable. Capture its first appearance,
+the decision point, and the aftermath from the actual player camera. Use one
+fixed input replay or the same documented actions and landmarks. Compare the
+normal presentation against no post-processing and the minimum supported tier.
+Keep camera, seed, time, and resolution matched for layer comparisons. For a
+tier comparison, record intentional differences such as DPR rather than hiding
+them. Repeat with reduced motion when the cue uses movement.
+
+Example: a usable lift must read as usable before the player reaches its
+controls. At the approach and interaction views, record whether the opening
+shape and status mark separate from the wall in all supported presentations.
+If the mark is lost only without bloom, fix its base contrast first. If it is
+lost only during motion, inspect occlusion and the effect's onset before
+changing exposure. Capture entry, state change, and reset in one clip when
+those are the claimed behaviors. A paused still does not prove cue timing.
+
+Log each mismatch as **cue and condition → evidence → owning layer → repair
+or accepted loss**. Check the first action in the minimum tier before tuning
+decorative output. Report a user-observation result separately from the
+agent's visual assessment and any computed metrics. Do not infer actual
+hardware performance from a desktop viewport resize or a software renderer.
 
 ## Required inspection controls
 

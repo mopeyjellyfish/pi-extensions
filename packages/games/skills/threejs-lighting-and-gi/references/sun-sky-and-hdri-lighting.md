@@ -24,7 +24,7 @@ Whether a daylight scene reads as crisp sun or dull overcast depends primarily o
 | `18°`         |   `3.19` |                `620` |                      `90` |           `0.15` |                 `3:1` |                     `~15:1` |
 | `10°`         |   `5.60` |                `430` |                      `60` |           `0.14` |                 `2:1` |                     `~15:1` |
 
-Below roughly `10°` elevation, the Haurwitz fit under-predicts twilight diffuse light; take twilight ratios directly from a physical scattering sky model (`$threejs-atmosphere-aerial-perspective`). Increasing atmospheric turbidity raises the diffuse share smoothly until full overcast (`DNI = 0`).
+Below roughly `10°` elevation, the Haurwitz fit under-predicts twilight diffuse light. Use twilight ratios from the project's physical sky model. Increasing atmospheric turbidity raises the diffuse share smoothly until full overcast (`DNI = 0`).
 
 ## Mapping irradiance to Three.js lights
 
@@ -67,7 +67,7 @@ Strip solar energy before generating the PMREM environment:
 - **Azimuth alignment:** rotate `scene.environmentRotation.y` so the HDRI's warm sunward horizon matches `sunDir`'s azimuth. Never leave the warm side of the sky fill opposite the shadow-casting sun.
 - **Lower hemisphere replacement:** many stock HDRIs contain mismatched ground (e.g., an asphalt parking lot under a coastal ocean or snowfield). Replace the lower hemisphere with a luminance-matched tone or darkened reflection of the scene's actual terrain/water so upward bounce and undersides carry coherent color.
 - **Measured calibration:** never assume raw HDRI file exposure matches Three.js `DirectionalLight` units. Place a neutral grey card (`albedo = 0.18`) and matte white sphere (`albedo = 0.80`) in the scene, shade one side, and adjust `scene.environmentIntensity` until the shaded up-facing swatch receives `E_sky = S * (DHI / DNI)`.
-- **Backdrop separation:** keep `scene.background` on a built sky model (`$threejs-atmosphere-aerial-perspective`), never the low-res or mismatched fill HDRI.
+- **Backdrop separation:** use a visible sky that matches the shared sun direction. Do not show a low-resolution or mismatched fill HDRI as the backdrop.
 
 ```js
 // Concrete calibration helper: align sun-stripped HDRI and compute physical sky fill
@@ -173,7 +173,7 @@ Measure these traits on a neutral clay render and final beauty pass (`$threejs-v
 2. Restore physical sun-to-sky ratio and strip HDRI sun energy.
 3. Add indirect occlusion (irradiance probes + contact AO on indirect only).
 4. Set exposure and tone mapper (`$threejs-exposure-color-grading`).
-5. Audit atmospheric and glare veils (`$threejs-atmosphere-aerial-perspective`).
+5. Isolate the target renderer's atmosphere and glare passes to find any unwanted veil.
 6. Apply restrained color grading last.
 
 **Core trap:** raising ambient/HDRI fill to see dark faces is proof that the key light direction or bounce path is wrong; adding fill destroys contrast and locks in an overcast look.
@@ -189,7 +189,7 @@ When a stylized target requires stronger shadow lift, suppressed sky brightness,
 ## Observed limits and defects
 
 - **Clear-sky script validity:** `scripts/sun-sky.mjs` targets clear-sky sea-level elevations from `10°` to `90°`; below `10°` it emits a warning because twilight diffuse fraction rises sharply.
-- **Unshadowed IBL:** even a sun-stripped HDRI provides unoccluded sky light everywhere; architectural interiors, caves, and overhangs still require probe grids (`references/irradiance-probes-and-reflections.md`) and contact AO (`$threejs-screen-space-ambient-occlusion`).
+- **Unshadowed IBL:** even a sun-stripped HDRI provides unoccluded sky light everywhere. For interiors, caves, and overhangs, combine [probe grids](irradiance-probes-and-reflections.md) with the renderer's contact AO where supported.
 - **API sensitivity:** `scene.environmentRotation` and `scene.environmentIntensity` are available on modern Three.js builds; verify exact property support against the project's installed Three.js version.
 
 ## Diagnostics and failure diagnosis

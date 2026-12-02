@@ -1,7 +1,7 @@
 # Rust skills
 
 An independently installable Pi skill package for Rust WebAssembly. It ships
-`rust-wasm` and six focused references. It adds no runtime extension, compiler,
+`rust-wasm` and task-specific references. It adds no runtime extension, compiler,
 agent, or dependency on the game package.
 
 ## Install and use
@@ -40,9 +40,13 @@ path. A fresh implementation writer receives only selected resolved skill paths.
 
 The skill links to target setup, JavaScript hosts, asynchronous hosts, WASI,
 panic/error handling, and size/optimizer references. Read only the references
-needed for the current task. Follow the target repository's Rust toolchain and
-host contracts; `rustup`, Rust targets, `wasm-pack`, `wasm-bindgen`, Wasmtime,
-and optimizers are optional task-specific tools, not installed by this package.
+needed for the current task. For a browser game with Rust simulation, read
+[game simulation snapshots](skills/rust-wasm/references/game-simulation-bridge.md)
+for ownership, fixed steps, packed snapshots, and parity and timing evidence.
+
+Follow the target repository's Rust toolchain and host contracts. `rustup`,
+Rust targets, `wasm-pack`, `wasm-bindgen`, Wasmtime, and optimizers are optional
+task-specific tools, not installed by this package.
 Review commands before installing tools or downloading targets.
 
 This is a text-only package. Package validation and Pi source/packed discovery
@@ -50,8 +54,9 @@ check installation; no document-content unit tests are added.
 
 ## License and provenance
 
-Package integration and original documentation: MIT (`LICENSE`). Imported
-`rust-wasm` guidance and references: BSD-3-Clause, Copyright (c) 2026, Nikita
-Pochaev. The intact upstream license is in `skills/rust-wasm/LICENSE`.
+Package integration and original documentation, including the game simulation
+snapshot reference: MIT (`LICENSE`). Imported `rust-wasm` guidance and its
+original references: BSD-3-Clause, Copyright (c) 2026, Nikita Pochaev.
+The intact upstream license is in `skills/rust-wasm/LICENSE`.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the pinned source commit.
 The package license is `MIT AND BSD-3-Clause`.

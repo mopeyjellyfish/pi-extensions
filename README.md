@@ -42,7 +42,8 @@ It loads:
 - complete `pi-go` skills for Go programming and delivery;
 - [`pi-typescript`](packages/typescript/README.md), with five progressive-disclosure skills for JavaScript-native TypeScript implementation, library design, testing, review, and incremental modernization;
 - [`pi-games`](packages/games/README.md), with the `game-development` triage entry,
-  29 game specialists, optional analysis helpers, and `/add-multiplayer` for real-time online play;
+  game art direction, Three.js environment art, gameplay VFX, other game
+  specialists, optional analysis helpers, and `/add-multiplayer` for real-time online play;
 - [`pi-rust`](packages/rust/README.md), with independently installable Rust
   WebAssembly guidance under `MIT AND BSD-3-Clause`;
 - [`pi-grafana-skills`](packages/grafana-skills/README.md), which redistributes
@@ -105,6 +106,8 @@ simulation. A stated greenfield CPU-heavy requirement selects `rust-wasm`
 before `.rs` files exist. Standalone `bevy_ecs` is optional for many interacting
 entities, not full Bevy or a replacement renderer. Existing stacks and
 lightweight JavaScript games do not inherit a Rust requirement.
+Visual identity, Three.js world dressing, and event effects use separate
+methods. See the [game art and effects selection guide](packages/games/README.md#game-art-and-effects).
 
 `/code-review [target] [--deep] [--comment] [--fix]` pins one local or
 pull-request diff. The ordinary route is one integrated fresh fixed-diff review

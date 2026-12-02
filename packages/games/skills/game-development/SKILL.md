@@ -1,6 +1,6 @@
 ---
 name: game-development
-description: Triage game creation and development. Prefer Three.js for new unconstrained high-quality 2D/3D web games; select Rust/Wasm for CPU-heavy simulation and only task-supported gameplay, asset, audio, rendering, and proof skills.
+description: Triage game creation and development. Select task-supported gameplay, art direction, world art, effects, and proof skills. Prefer Three.js for new unconstrained high-quality 2D/3D web games and consider Rust/Wasm for CPU-heavy simulation.
 ---
 
 # Game development
@@ -47,6 +47,11 @@ features when implementing; this skill package installs no Rust crates.
   loop and loading cost before claiming a performance gain. Architecture alone
   does not establish AAA quality, good gameplay, or good art.
 
+For an actual Rust/Wasm browser simulation bridge, use the installed
+`rust-wasm` skill's game-snapshot reference for layout, lifetime, parity,
+and release-build evidence. Do not read that reference for JavaScript-only
+loops or cosmetic GPU effects.
+
 These are design defaults, not permission to add dependencies, a runtime
 extension, or a template. Keep target-repository approval and implementation
 boundaries. Non-game and non-Wasm work does not inherit this game architecture.
@@ -63,6 +68,9 @@ Select the smallest set supported by the request or inspected source:
 
 | Evidence or task                                                                | Installed skill                  |
 | ------------------------------------------------------------------------------- | -------------------------------- |
+| New game visual identity, a visual brief, reference interpretation, readability | `game-art-direction`             |
+| Three.js world blockout, terrain, scenery, wayfinding, or dressing              | `threejs-environment-art`        |
+| Gameplay telegraphs, particles, impact visuals, trails, or reduced-motion cues  | `game-vfx`                       |
 | Playable loop verification, input-to-outcome proof, motion filmstrips           | `game-loop-and-visual-critic`    |
 | Hit feedback, shake, hit-stop, squash, knockback                                | `game-feel`                      |
 | Named actions, rebinding, dropped taps, controller deadzones, touch controls    | `input-systems`                  |
@@ -90,8 +98,8 @@ Select the smallest set supported by the request or inspected source:
 | Model loads or renders incorrectly                                              | `threejs-model-fix`              |
 | Model download size, compression, draw-call reduction                           | `threejs-model-optimize`         |
 | Runtime scene diagnosis, leaks, missing lights, stuck mixers                    | `threejs-scene-doctor`           |
-| Measured rendering performance and GPU/CPU bottlenecks                          | `threejs-performance`            |
-| Authored Three.js visual contracts, measured image comparisons                  | `threejs-visual-validation`      |
+| Measured rendering bottlenecks, first-play hitches, or quality tiers            | `threejs-performance`            |
+| Authored Three.js visual contracts, measured image and motion comparisons       | `threejs-visual-validation`      |
 
 Overlapping skills have distinct scopes: use `camera-systems` for general game
 framing and `threejs-camera-direction` for Three.js-specific camera work. Add
@@ -99,6 +107,16 @@ framing and `threejs-camera-direction` for Three.js-specific camera work. Add
 animation. Use `physics-tuning` for timestep and collision settings, not as a
 reason to rewrite gameplay. Engine-neutral guidance can apply to engines whose
 companion skills are not installed; do not claim those companions loaded.
+
+For a new visual identity, select `game-art-direction` before production art.
+For an accepted direction, select only the owner of the requested change.
+World composition and dressing are `threejs-environment-art` work, not a reason
+to change traversal rules or add Blender. A visual cue belongs to `game-vfx`.
+Add `game-feel` only when hit-stop, camera shake, or interaction response also
+changes. Weather that alters the ground belongs to
+`threejs-precipitation-surfaces`. Add `webgpu-threejs-tsl` only for actual node
+material, compute, or TSL post-processing work. A visual brief does not
+select WebGPU, Rust, or a renderer migration.
 
 Select `input-systems` for input capture and bindings. Add `platformer` only
 for jump eligibility and traversal, or `game-ui-ux` only for HUD or menu flow.

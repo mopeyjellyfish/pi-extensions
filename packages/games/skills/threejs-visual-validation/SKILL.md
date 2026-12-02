@@ -1,11 +1,16 @@
 ---
 name: threejs-visual-validation
-description: Validate advanced Three.js graphics as authored systems rather than subjective screenshots. Use for fixed-view visual contracts, per-layer isolation and gap attribution, quantitative region/local-contrast/glow/horizon-barcode measurements (measure.py), 0.3 px visual flicker sweeps, single-sided clay checks, field and pass diagnostics, no-post baselines, seed sweeps, camera-scale tests, temporal stability checks, cost-by-redesign rules, GPU budgets, and regression evidence for procedural scenes.
+description: Validate Three.js graphics with deterministic views, player-cue checks, motion and quality-tier comparisons, per-layer isolation, and quantitative image checks using measure.py. Use for visual contracts, no-post baselines, flicker or seed sweeps, and cost or regression evidence.
 ---
 
 # Visual Validation
 
 Evaluate the mechanism that creates the image and measure visual gaps objectively. A pleasing hero screenshot can hide unstable fields, broken depth, surface flatness, horizon barcodes, seed failures, or post-processing dependence.
+
+For a playable art change, start with the player-cue check in
+[the graphics validation protocol](references/graphics-validation-protocol.md#player-cue-check).
+Use the full mechanism checks below for complex graphics systems. Select
+only the controls and stress cases that can disprove the claim for a small edit.
 
 ## Validation sequence
 
@@ -53,4 +58,7 @@ glow/barcode metrics, sub-pixel flicker sweeps, and cost-by-redesign rules.
 
 ## Routing boundary
 
-This skill evaluates an implementation and attributes gaps to owning layers; it does not supply rendering mechanisms. Use `$threejs-reference-reading` to decode a visual reference up front, `$threejs-temporal-stability` for motion-only bisection, and the owning subject/lighting/post skill to implement each fix.
+This skill evaluates an implementation and attributes gaps to their causes.
+Use `game-art-direction` to interpret visual references and define target
+readability. Use `threejs-temporal-stability` for motion-only bisection. Send
+each fix to its owning layer rather than compensating in the final image.

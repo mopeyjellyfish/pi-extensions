@@ -29,8 +29,8 @@ Run `node scripts/sun-sky.mjs <elevationDeg> [sunIntensity]` (or `--self-test`) 
 
 - **One sun:** derive the directional light, sky model, aureole, and shadow direction from one shared vector. Verify with a mirror sphere and vertical stick shadow.
 - **Physical sun-to-sky ratio first:** an overly bright HDRI or hemisphere fill is the primary cause of flat, overcast renders. Measure an up-facing shaded white swatch rather than trusting raw HDRI intensity.
-- **HDRI is fill and reflection, never a visible backdrop or second sun:** strip the HDRI sun disc before PMREM prefiltering so it never casts a shadowless competing glow, and keep the visible sky on a sky model (`$threejs-atmosphere-aerial-perspective`).
-- **Occlude indirect light:** uniform environment/hemisphere light makes alcoves and undersides glow like open roofs. Pair probe grids with contact AO (`$threejs-screen-space-ambient-occlusion`).
+- **Separate fill from backdrop:** strip the HDRI sun disc before PMREM prefiltering so it does not become a second, unoccluded light. Match the visible sky to the same sun direction.
+- **Occlude indirect light:** uniform environment or hemisphere light makes alcoves and undersides glow like open roofs. Pair probe grids with a supported contact AO pass.
 - **Emitters light their surroundings:** lanterns, windows, glowing water, fire, and screens must illuminate nearby surfaces and reflect with their real extent rather than sitting in an unlit world.
 - **Update moving reflections continuously:** render all `6` cube faces every frame when reflected content moves; never step cube faces across frames or hide geometry bugs behind reflection blur.
 - **Verify installed Three.js APIs:** `LightProbeGrid` and TSL `reflector` are version-sensitive; inspect the target project's installed Three.js build before writing imports.
@@ -48,4 +48,10 @@ Run `node scripts/sun-sky.mjs <elevationDeg> [sunIntensity]` (or `--self-test`) 
 
 ## Routing boundary
 
-This skill owns direct lighting, sky/HDRI fill calibration, practical/emissive lighting, irradiance-probe GI, and reflections. Use `$threejs-shadow-systems` for shadow map coverage, cascades, clipmaps, bias, and caster update policies; `$threejs-screen-space-ambient-occlusion` for small-scale contact AO; `$threejs-atmosphere-aerial-perspective` for visible sky scattering and aerial haze; `$threejs-exposure-color-grading` for exposure, tone mapping, and LUT/grade; `$threejs-bloom` for HDR glare; and `$threejs-reference-reading` to decode lighting evidence from a visual reference.
+This skill owns direct lighting, sky/HDRI fill, probes, and reflections.
+Use `threejs-shadow-systems` for shadow coverage and updates, and
+`threejs-exposure-color-grading` for exposure and grading. Use
+`game-art-direction` to interpret lighting evidence for a visual brief.
+Use the target renderer's supported sky, contact AO, and bloom features
+where needed. Use `webgpu-threejs-tsl` for actual TSL pass work, not as a
+requirement for lighting a level.

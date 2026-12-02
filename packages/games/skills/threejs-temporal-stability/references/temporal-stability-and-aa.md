@@ -43,7 +43,7 @@ Every item in the table must have both a verified **in-motion stability strategy
 Layer antialiasing by defect mechanism rather than expecting one post-process pass to solve all aliasing:
 
 1. **Geometric edges — MSAA (`samples: 4` on scene pass):** resolves silhouette edges and thin architectural bars cleanly without motion blur.
-2. **Dense specular detail — Specular AA in materials (`$threejs-procedural-materials`):** increases effective roughness from screen-space normal variance (`fwidth(normalWorld)`) so gold relief, wet pavement, and fine mouldings do not sparkle in motion.
+2. **Dense specular detail — Specular AA in materials:** increase effective roughness from screen-space normal variance (`fwidth(normalWorld)`) in the target shader so fine relief does not sparkle in motion.
 3. **Texture minification — Mipmaps + anisotropic filtering (`anisotropy: 8–16`):** prevents crawling brick courses and floor tiles at grazing angles.
 4. **Optional light TAA:** use TAA only as a gentle final refinement after MSAA + specular AA are working. Relying on TAA alone without MSAA produces smeared detail while panning and jagged-to-smooth snapping when the camera stops.
 5. **Eased camera settle threshold:** damped orbit/flight cameras whose exponential velocity asymptotically approaches zero (`1e-5` per frame) can keep bilinear temporal reprojection blurring indefinitely. Snap negligible camera translation/rotation deltas (`< 1e-4` units/rad) cleanly to zero.
@@ -119,12 +119,12 @@ Confirm parity by rendering one static frame with `fullQuality = false` (after `
 
 - **Dynamic casters and reflections update every frame:** wind-animated trees, characters, vehicles, and moving water reflections must update at full frame rate (`1:1` with presentation). Updating shadows every `2–4` frames or rotating `1` of `6` cube-map faces per frame produces obvious stepped stutter during smooth pans.
 - **Projected-size detail tiers with hysteresis:** switch LOD tiers by projected screen footprint (pixels covered) rather than rigid world-distance rings, and apply hysteresis or a short dithered/geometric blend band so hovering near a threshold never oscillates.
-- **Tier parity:** neighbouring LOD tiers must match in mean color, projected coverage, normals, and translucency (`$threejs-procedural-vegetation`, `$threejs-terrain-and-landscapes`). Never distance-cull visible world layers inside the view frustum.
+- **Tier parity:** neighbouring LOD tiers must match in mean color, projected coverage, normals, and translucency. Use `threejs-environment-art` for scenery and dressing transitions. Do not drop visible world layers that the visual contract requires.
 
 ## Camera-dependent bans and periodic wrap invariance
 
 - **No horizontal distance-from-camera shading or clearing:** clearing grass/foliage within a horizontal radius `R` of `camera.position.xz` carves a bare circular disc that travels beneath the viewer when looking straight down. Only hide or fade geometry the camera lens is physically inside (`3D` spherical clearance `< near * 2`).
-- **No screen-position fog or haze bands:** fog and aerial perspective belong to world ray distance and altitude (`$threejs-atmosphere-aerial-perspective`), never screen UV offsets that rotate with camera pitch.
+- **No screen-position fog or haze bands:** fog and aerial perspective belong to world ray distance and altitude, not screen UV offsets that rotate with camera pitch.
 - **Identical wrap periods:** in endless roads, repeating surf cycles, or scrolling procedural worlds, every field — displaced mesh coordinates, textures, foam history, wind gusts, and shadow-map projections — must share one exact wrap modulus. If one channel wraps out of phase, a visible flash sweeps across the scene every cycle.
 
 ## Temporal failure catalogue
