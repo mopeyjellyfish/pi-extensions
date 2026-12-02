@@ -69,16 +69,23 @@ def download_verified(url: str, dest: Path, expected_md5: Optional[str] = None) 
     dest.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     digest = hashlib.md5()
-    with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as out:
-        while True:
-            chunk = resp.read(1024 * 256)
-            if not chunk:
-                break
-            digest.update(chunk)
-            out.write(chunk)
-    if expected_md5 and digest.hexdigest().lower() != expected_md5.lower():
-        dest.unlink(missing_ok=True)
-        raise ValueError(f"MD5 mismatch for {dest.name}: expected {expected_md5}, got {digest.hexdigest()}")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=dest.parent, prefix=f".{dest.name}.", suffix=".part", delete=False) as out:
+            temporary = Path(out.name)
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                while True:
+                    chunk = resp.read(1024 * 256)
+                    if not chunk:
+                        break
+                    digest.update(chunk)
+                    out.write(chunk)
+        if expected_md5 and digest.hexdigest().lower() != expected_md5.lower():
+            raise ValueError(f"MD5 mismatch for {dest.name}: expected {expected_md5}, got {digest.hexdigest()}")
+        temporary.replace(dest)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def append_attribution(attr_path: Path, slug: str, name: str, asset_type: str, authors: List[str]) -> None:

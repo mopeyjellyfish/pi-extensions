@@ -142,6 +142,11 @@ export async function startServer({ mounts, three, pages = {} }) {
         response.end(html);
         return;
       }
+      if (path === "/decoder-paths.mjs") {
+        response.writeHead(200, { "content-type": MIME[".mjs"] });
+        response.end(await readFile(join(dirname(VIEWER), "decoder-paths.mjs")));
+        return;
+      }
       // Longest prefix first, so /three/ wins over a / mount.
       const prefix = Object.keys(allMounts)
         .sort((a, b) => b.length - a.length)
@@ -150,15 +155,17 @@ export async function startServer({ mounts, three, pages = {} }) {
         response.writeHead(404).end();
         return;
       }
-      const root = resolve(allMounts[prefix]);
-      const file = resolve(root, `.${sep}${path.slice(prefix.length)}`);
-      if (!file.startsWith(`${root}${sep}`) || !existsSync(file) || statSync(file).isDirectory()) {
+      const root = realpathSync(allMounts[prefix]);
+      const file = realpathSync(resolve(root, `.${sep}${path.slice(prefix.length)}`));
+      if (
+        !file.startsWith(root.endsWith(sep) ? root : `${root}${sep}`) ||
+        !statSync(file).isFile()
+      ) {
         response.writeHead(404).end();
         return;
       }
       response.writeHead(200, {
         "content-type": MIME[extname(file).toLowerCase()] ?? "application/octet-stream",
-        "access-control-allow-origin": "*",
       });
       response.end(await readFile(file));
     } catch {

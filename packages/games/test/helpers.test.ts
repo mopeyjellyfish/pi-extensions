@@ -32,7 +32,7 @@ describe("shipped game helpers", () => {
     expect.hasAssertions();
     const result = await execute(
       process.execPath,
-      ["--test", "--test-reporter=tap", "test/helpers.mjs"],
+      ["--test", "--test-reporter=tap", "test/helpers.mjs", "test/review-regressions.mjs"],
       {
         cwd: packageRoot,
         timeout: 15_000,
@@ -42,13 +42,16 @@ describe("shipped game helpers", () => {
     expect(result.stderr).toBe("");
   });
 
-  it("converts through the Blender process boundary with a controlled bpy API", async () => {
-    expect.hasAssertions();
-    const result = await execute("python3", ["test/convert_blender_test.py"], {
-      cwd: packageRoot,
-      timeout: 15_000,
-      env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
-    });
-    expect(result.stderr).toContain("OK");
-  });
+  it.each(["convert_blender_test.py", "review_regressions_test.py"])(
+    "exercises offline Python process boundaries: %s",
+    async (script) => {
+      expect.hasAssertions();
+      const result = await execute("python3", [`test/${script}`], {
+        cwd: packageRoot,
+        timeout: 15_000,
+        env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
+      });
+      expect(result.stderr).toContain("OK");
+    },
+  );
 });

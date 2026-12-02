@@ -120,6 +120,8 @@ def audit_frames(
         by_entity[eid].append(rec)
 
     violations: List[Dict[str, Any]] = []
+    if not frames:
+        violations.append({"kind": "empty_trace", "detail": "No simulation frames to audit"})
     entity_summaries: Dict[str, Any] = {}
 
     window_ticks = max(2, int(round(state_window_s / max(dt, 1e-6))))

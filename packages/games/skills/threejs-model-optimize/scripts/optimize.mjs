@@ -9,10 +9,11 @@
 //   node optimize.mjs model.glb --preset web -- --texture-size 1024   # extra flags pass through
 
 import { spawnSync } from "node:child_process";
-import { realpathSync } from "node:fs";
-import { stat } from "node:fs/promises";
+import { existsSync, realpathSync } from "node:fs";
+import { stat, mkdtemp, readdir, rename, rm } from "node:fs/promises";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const CLI = "@gltf-transform/cli@4";
 
@@ -169,14 +170,14 @@ function delta(before, after) {
 
 /**
  * Loads the sibling inspect script when the collection is installed together.
- * @returns {Promise<((path: string) => Promise<any>) | null>}
+ * @returns {Promise<object | null>}
  */
 async function loadInspector() {
   try {
     const module = await import(
       new URL("../../threejs-model-inspect/scripts/inspect.mjs", import.meta.url).href
     );
-    return module.inspect;
+    return module;
   } catch {
     return null;
   }
@@ -204,6 +205,80 @@ function addressableNames(report) {
  */
 function hasKtx() {
   return spawnSync("ktx", ["--version"], { stdio: "ignore" }).status === 0;
+}
+
+/**
+ * Runs the optional CLI without a shell. Windows needs npm's JS entry beside Node.
+ * @param {string[]} command
+ * @returns {object}
+ */
+function runTransform(command) {
+  const options = { stdio: ["ignore", "inherit", "inherit"], shell: false };
+  if (process.platform !== "win32") return spawnSync("npx", command, options);
+  const npmCli = join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
+  if (!existsSync(npmCli)) {
+    throw new Error("Cannot resolve npm's JS CLI beside Node; refusing to invoke a Windows shell.");
+  }
+  return spawnSync(
+    process.execPath,
+    [npmCli, "exec", "--yes", `--package=${CLI}`, "--", "gltf-transform", ...command.slice(2)],
+    options,
+  );
+}
+
+/**
+ * Conservative identity check: reject any rewritten hierarchy or material addressing.
+ * @param {object} json
+ * @returns {object}
+ */
+function structure(json) {
+  return {
+    scene: json.scene ?? 0,
+    scenes: json.scenes ?? [],
+    nodes: json.nodes ?? [],
+    materials: (json.materials ?? []).map((material) => material.name ?? null),
+    meshes: (json.meshes ?? []).map((mesh) => ({
+      name: mesh.name ?? null,
+      materials: (mesh.primitives ?? []).map((primitive) => primitive.material ?? null),
+    })),
+  };
+}
+
+/**
+ * Configurator output is staged and verified before replacing a destination.
+ * @param {string[]} command
+ * @param {object | null} inspector
+ * @param {boolean} configurator
+ * @returns {Promise<object>}
+ */
+async function runOptimization(command, inspector, configurator) {
+  if (!configurator) return runTransform(command);
+  if (!inspector?.loadAsset)
+    throw new Error("Configurator verification requires threejs-model-inspect beside this skill.");
+  const input = command[3];
+  const output = command[4];
+  const before = structure((await inspector.loadAsset(input)).json);
+  const staging = await mkdtemp(join(dirname(resolve(output)), ".gltf-optimize-"));
+  try {
+    const staged = join(staging, basename(output));
+    const run = runTransform([...command.slice(0, 4), staged, ...command.slice(5)]);
+    if (run.status !== 0) return run;
+    const after = structure((await inspector.loadAsset(staged)).json);
+    if (!isDeepStrictEqual(before, after)) {
+      throw new Error(
+        "Configurator output changed hierarchy or material addressing; destination was not replaced.",
+      );
+    }
+    if ((await readdir(staging)).length !== 1) {
+      throw new Error(
+        "Configurator output has external sidecars; use self-contained GLB output. Destination was not replaced.",
+      );
+    }
+    await rename(staged, output);
+    return run;
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
 }
 
 /**
@@ -256,7 +331,17 @@ async function main(argv) {
   }
   const output =
     outputArg ?? join(dirname(input), `${basename(input, extname(input))}.${presetName}.glb`);
-  if (resolve(output) === resolve(input)) {
+  const sourceStat = await stat(input, { bigint: true });
+  let outputStat;
+  try {
+    outputStat = await stat(output, { bigint: true });
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  if (
+    resolve(output) === resolve(input) ||
+    (outputStat?.dev === sourceStat.dev && outputStat?.ino === sourceStat.ino)
+  ) {
     console.error("Output must differ from input; keep the source file as the master copy.");
     return 1;
   }
@@ -276,7 +361,8 @@ async function main(argv) {
   console.log(`$ npx ${command.join(" ")}`);
   if (args.includes("--dry-run")) return 0;
 
-  const inspect = await loadInspector();
+  const inspector = await loadInspector();
+  const inspect = inspector?.inspect;
   const before = inspect ? await inspect(input) : null;
   const compressed =
     before?.extensionsUsed.filter((name) =>
@@ -287,11 +373,7 @@ async function main(argv) {
       `Note: the input is already compressed (${compressed.join(", ")}${before.generator ? `, by ${before.generator}` : ""}). Re-optimizing decodes and re-encodes it; expect little or no gain, and keep the existing pipeline if the result is not smaller.`,
     );
   }
-  // npx is a .cmd launcher on Windows, which spawnSync can only start through a shell.
-  const run = spawnSync("npx", command, {
-    stdio: ["ignore", "inherit", "inherit"],
-    shell: process.platform === "win32",
-  });
+  const run = await runOptimization(command, inspector, presetName === "configurator");
   if (run.status !== 0) {
     console.error(`gltf-transform exited with status ${run.status}.`);
     return run.status ?? 1;
@@ -425,5 +507,10 @@ if (
   process.argv[1] &&
   realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
 ) {
-  process.exitCode = await main(process.argv);
+  try {
+    process.exitCode = await main(process.argv);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }
