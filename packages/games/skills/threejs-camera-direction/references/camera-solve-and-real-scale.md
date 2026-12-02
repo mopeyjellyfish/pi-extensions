@@ -74,7 +74,7 @@ Interpret the JSON report:
 
 - **Default to a normal or slightly long lens (`35–55 mm` full-frame equivalent):** wide-angle lenses (`< 28 mm`) guessed by eye force objects close to the camera and make plazas read like cramped alleys. Leave the `35–55 mm` range only when strong vertical convergence or dramatic near-vs-far size ratios prove a wider or longer lens.
 - **Never bend, shear, or squash geometry to match one frame:** keep floors level, walls plumb, circles circular (never squashed ellipses), roads straight/true-curved, and repeated arcade bays identical in span and radius.
-- **Alignment via camera, not mesh deformation:** overlay the true-shape blockout at the solved camera. Classify every residual difference as (a) a wrong cue (re-solve), (b) a wrong structural reading (`$threejs-reference-reading`), or (c) an inherent perspective inconsistency in an illustrated/AI reference (accept and note in one line).
+- **Alignment via camera, not mesh deformation:** overlay the true-shape blockout at the solved camera. Separate a wrong cue (solve again), a wrong structural reading (revisit the reference and scale evidence), and a perspective inconsistency in an illustrated reference (record the divergence).
 
 ## Back-projecting landmarks and sloped ground
 

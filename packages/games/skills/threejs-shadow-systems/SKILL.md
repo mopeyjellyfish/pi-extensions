@@ -40,4 +40,8 @@ cross-fades, cached coarse updates, scaled bias, and unshadowed outside weight.
 
 ## Routing boundary
 
-This skill owns light-space directional shadow coverage, cascades, clipmaps, bias, and caster update policies. Use `$threejs-lighting-and-gi` for sun direction coherence, sun-to-sky ratios, irradiance-probe GI, and reflections; `$threejs-screen-space-ambient-occlusion` for view-dependent contact AO (AO never replaces cast shadows); and `$threejs-temporal-stability` for general frame-to-frame motion audits.
+This skill owns light-space directional shadow coverage, cascades, clipmaps,
+bias, and caster update policies. Use `threejs-lighting-and-gi` for sun and
+fill coherence, probes, and reflections. The target renderer's contact AO
+can add crevice contrast but does not replace cast shadows. Use
+`threejs-temporal-stability` for general motion audits.

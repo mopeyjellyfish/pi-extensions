@@ -54,9 +54,9 @@ Bisection sequence:
 
 Subtle secondary motion brings static geometry to life, but incoherent motion breaks realism faster than stillness:
 
-- **Shared wind vector and gust field:** foliage sway (`$threejs-procedural-vegetation`), cloth/flags, rising smoke, cloud drift, and short water ripples must agree on wind direction and travelling gust phase.
-- **Water motion:** drive surfaces from spectral or heightfield simulation (`$threejs-spectral-ocean`, `$threejs-water-optics`), never scrolling normal maps over static geometry.
-- **Cloud drift and evolution:** advect weather/shape/detail fields continuously along the wind vector without regenerating 3D noise textures per frame (`$threejs-volumetric-clouds`).
+- **Shared wind vector and gust field:** foliage sway, cloth, smoke, cloud drift, and short water ripples must agree on wind direction and travelling gust phase.
+- **Water motion:** if the target models wave displacement, derive motion from its spectral or heightfield simulation. Scrolling normal maps do not replace displaced geometry.
+- **Cloud drift and evolution:** advance the project's weather, shape, and detail fields continuously along the wind vector without regenerating 3D noise textures per frame.
 - **Flame and emissive flicker:** drive fire light intensity and color from turbulent fluid/buoyancy signals rather than uncorrelated random frame strobing.
 - **Creatures and crowds:** match gait, wingbeat, or swim cadence to physical mass and length; tiny birds flap rapidly, large vessels and giants move with visible inertia.
 
@@ -102,7 +102,7 @@ Verify coherence by viewing foliage, flags, water streaks, and drifting cloud sh
   - highway vehicle lane change takes `2–4 s` of smooth lateral drift, not an instant snap;
   - large architectural doors, gates, or giants accelerate and decelerate smoothly over seconds.
 - **Frame-rate-independent integration:** advance every spring, oscillator, and decay with `dt` clamped (`dt = Math.min(rawDt, 0.05)`) so tab switches or frame hitches never explode springs or teleport rigid bodies.
-- **Per-frame animation clearance audit:** for any moving mechanical or organic assembly, sample poses across the full cycle (`32–64+` samples, denser at fast turns) and run numerical clearance checks (`$threejs-procedural-geometry`) to prove zero mid-cycle interpenetration.
+- **Per-frame animation clearance audit:** sample poses across the full cycle (`32–64+` samples, denser at fast turns). Use the target's geometry or collision query to check for mid-cycle interpenetration.
 
 ## Seamless loops and moving-world framing
 
@@ -130,13 +130,13 @@ export function createSeamlessLoopClock(periodSeconds, travelSpeedMps = 0, tileL
 
 ### Quantitative motion-audit thresholds
 
-| Check                       | Motion input                                             | Pass threshold                                                                          |
-| --------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Temporal noise floor        | Slow pan (`8 deg/s`) over shaded surfaces                | `8×8` local contrast delta vs converged still `<= 15%`; no visible per-frame grain jump |
-| Disocclusion recovery       | Fast `90°` yaw turn at `90 deg/s`                        | Zero slanted stripes or dark tiles on frames `t+1` through `t+5`                        |
-| Guard-band border stability | Slow pan watching outer `5%` border strip                | Zero vertical/horizontal edge streaks or sudden reflection pop                          |
-| Seamless loop boundary      | Frame `N - 1` followed by frame `0`                      | Region mean and position discontinuity `< 1%` across all animated channels              |
-| Swept animation clearance   | `64`-sample cycle audit (`$threejs-procedural-geometry`) | `0` interpenetrating pairs deeper than declared `seat` (`0.01 m`)                       |
+| Check                       | Motion input                              | Pass threshold                                                                          |
+| --------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| Temporal noise floor        | Slow pan (`8 deg/s`) over shaded surfaces | `8×8` local contrast delta vs converged still `<= 15%`; no visible per-frame grain jump |
+| Disocclusion recovery       | Fast `90°` yaw turn at `90 deg/s`         | Zero slanted stripes or dark tiles on frames `t+1` through `t+5`                        |
+| Guard-band border stability | Slow pan watching outer `5%` border strip | Zero vertical/horizontal edge streaks or sudden reflection pop                          |
+| Seamless loop boundary      | Frame `N - 1` followed by frame `0`       | Region mean and position discontinuity `< 1%` across all animated channels              |
+| Swept animation clearance   | `64`-sample cycle audit                   | `0` interpenetrating pairs deeper than declared `seat` (`0.01 m`)                       |
 
 ### Frame-rate independence check
 
@@ -166,5 +166,5 @@ loop boundary diff          frame[N-1] vs frame[0] pixel diff verifying seamless
 Failure diagnosis:
 
 - **Artifact disappears in still screenshots but returns on live orbit:** temporal accumulation or camera-velocity term is masking it; run the fixed-step motion harness with `fullQuality` toggled on/off to isolate.
-- **Moving parts collide only briefly mid-animation:** clearance was checked only at rest poses; run a `64`-sample swept clearance pass (`$threejs-procedural-geometry`).
+- **Moving parts collide only briefly mid-animation:** clearance was checked only at rest poses. Run a `64`-sample swept clearance pass.
 - **Wind, smoke, and water ripples move in conflicting directions:** each system owns an independent direction constant; unify them under one shared scene wind vector.

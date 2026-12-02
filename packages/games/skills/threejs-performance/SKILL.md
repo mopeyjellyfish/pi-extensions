@@ -1,6 +1,6 @@
 ---
 name: threejs-performance
-description: "Measuring and optimizing three.js speed: render statistics, memory counters, fewer draw calls via merging, instancing, batching and LOD, fill rate, shadows, CPU work per frame, shader stalls and GPU compute for particles, WebGL or WebGPU with TSL. Use when a scene is slow, janks or exceeds memory."
+description: "Measure and optimize Three.js startup and frame cost: time to control, quality tiers, render statistics, batching, LOD, fill rate, shader stalls, and GPU compute. Use when a scene starts slowly, janks, or exceeds memory."
 metadata:
   source: "https://github.com/cloudai-x/threejs-skills (skills/threejs-performance, MIT, commit 0e18186)"
 ---
@@ -119,6 +119,11 @@ renderer.setAnimationLoop(animate);
 
 For anything deeper than frame time, use the browser profiler — the Chrome DevTools Performance panel shows long main-thread tasks, scripting versus rendering time, and GPU work on its GPU track. The `stats-gl` package shows a live per-frame statistics overlay when you want the numbers always visible.
 
+For a playable route, use
+[first play and quality tiers](references/first-play-and-quality-tiers.md)
+to measure cold time to control, separate first-use hitches from steady-state
+cost, and keep player cues and game rules unchanged across tiers.
+
 ## Draw Calls
 
 Each visible mesh queues one draw call, or one per geometry group when the material is an array, and two settings multiply that: a `transparent` material with `side: THREE.DoubleSide` draws each mesh twice, back faces then front faces (`forceSinglePass: true` makes it one), and while any MeshPhysicalMaterial with `transmission` above 0 is in view, every opaque object is drawn a second time into the transmission buffer. Without those two, a thousand single-material meshes is a thousand draw calls; `info.render.calls` is the number to watch. The classic reducers:
@@ -176,7 +181,7 @@ for (let i = 0; i < 500; i++) {
 scene.add(batchedMesh);
 ```
 
-Unlike InstancedMesh, it culls and sorts each instance on its own (`perObjectFrustumCulled` and `sortObjects`, both on by default). WebGLRenderer multi-draws these in one call where the browser supports `WEBGL_multi_draw`, one draw per instance otherwise; the WebGPU backend issues one draw per instance. `threejs-geometry` covers both APIs in depth.
+Unlike InstancedMesh, it can cull and sort each instance on its own (`perObjectFrustumCulled` and `sortObjects`, both on by default). Verify the draw behavior with the target renderer and browser, especially when WebGL multi-draw is unavailable. See the [Three.js `BatchedMesh` API](https://threejs.org/docs/pages/BatchedMesh.html).
 
 **Drop detail with distance.** `LOD` keeps every level as a child and, inside every `render()` (its `autoUpdate` is on by default), shows only the level for the current camera distance, so far objects submit fewer triangles — the call count stays the same:
 
@@ -320,7 +325,7 @@ renderer.setAnimationLoop(() => {
 });
 ```
 
-`renderer.compile(scene, camera)` issues the same builds but returns at once, so the first render still waits for any program that has not finished; prefer the async form. Changing a setting that is compiled into the shader — `transparent`, `side`, `blending`, `flatShading`, `vertexColors`, `dithering`, `premultipliedAlpha`, `alphaHash`, or adding or removing a map — needs `material.needsUpdate = true` and builds a new program, so avoid flipping these at runtime (`threejs-materials` lists them all).
+`renderer.compile(scene, camera)` issues the same builds but returns at once, so the first render still waits for any program that has not finished. Prefer the async form on supported targets. Changing a setting that is compiled into the shader, such as `side`, `flatShading`, `vertexColors`, or adding a map, can require `material.needsUpdate = true` and build a new program. Avoid flipping shader features during play and verify the target version's behavior.
 
 ## WebGPU and TSL
 
@@ -401,10 +406,8 @@ renderer.setAnimationLoop(animate);
 
 ## See Also
 
-- `threejs-fundamentals` - renderer construction, the render loop and resize handling around everything measured here.
-- `threejs-geometry` - the full instancing, batching, merging and attribute APIs behind the draw-call cuts.
-- `threejs-materials` - which material settings compile into the shader and force a rebuild.
-- `threejs-loaders` - the KTX2, Draco and meshopt loader wiring for the compressed files these levers produce.
-- `threejs-lighting` - light types, units and shadow setup whose costs this skill measures.
-- `threejs-postprocessing` - the composer's own buffers, MSAA and pixel-ratio settings.
-- `threejs-asset-pipeline` - the gltf-transform commands that produce KTX2 textures and compressed, instanced or joined glTF files.
+- `threejs-environment-art` for spatial batching and visually stable dressing tiers.
+- `threejs-model-inspect` and `threejs-model-optimize` for decoder wiring and asset compression.
+- `threejs-lighting-and-gi` and `threejs-shadow-systems` for lighting and shadow cost decisions.
+- `webgpu-threejs-tsl` for node materials and post-processing on the WebGPU renderer.
+- [Three.js documentation](https://threejs.org/docs/) for the target renderer, geometry, materials, and addon APIs.

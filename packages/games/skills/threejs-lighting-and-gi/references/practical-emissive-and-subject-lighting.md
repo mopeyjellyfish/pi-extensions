@@ -23,7 +23,7 @@ Every visible light fixture (lantern, street lamp, sconce, candle, interior ceil
    - high-pressure sodium street lamp: `~2100 K` deep amber-orange;
    - fluorescent / cool daylight tube: `~5000–6500 K`.
 3. **Local shadows where geometry is close:** enable shadows on nearby hero fixtures whose brackets, shades, or alcoves visibly shape the light on adjacent walls.
-4. **Visible emitter + sub-pixel energy conservation:** render the bulb, filament, or flame as an emissive mesh/disc with HDR luminance matching the scene's brightness hierarchy (`sun > practical fixtures > luminous signs > ambient screens`) so bloom (`$threejs-bloom`) responds naturally. When a tiny bulb shrinks below `1 px` at distance, clamp its apparent radius to a minimum footprint (`~0.75–1.0 px`) while scaling radiance down proportionally by `(trueArea / clampedArea)` so it neither vanishes nor strobes.
+4. **Visible emitter + sub-pixel energy conservation:** render the bulb, filament, or flame as an emissive mesh or disc. Match HDR luminance to the scene's brightness hierarchy (`sun > practical fixtures > luminous signs > ambient screens`) so an optional bloom pass responds naturally. When the bulb shrinks below `1 px`, clamp its apparent radius to a minimum footprint (`~0.75–1.0 px`) and scale radiance by `(trueArea / clampedArea)` so it neither vanishes nor strobes.
 5. **Lit windows:** back glowing windows with interior-mapped parallax rooms or real recessed interior geometry plus room light — never flat uniformly emissive planes glued to a facade.
 
 ### Practical fixture contract and sub-pixel energy scaling
@@ -108,7 +108,7 @@ No luminous surface should sit inside an unlit void. Glowing water, molten lava,
 
 - **Point/area/probe coupling:** attach a bounded local light, `RectAreaLight` (or area approximation), or probe contribution matching the emitter's color and spatial extent.
 - **Extent-accurate reflections:** glossy floors and wet ground below an emissive sign, window, or hologram must reflect the emitter's actual shape via a planar mirror render (`reflector`) or area-light specular term — never a single point-light highlight standing in for a `4 m` neon strip.
-- **Holographic and projected light:** keep projected holograms additive and emissive while casting matching colored bounce onto the plinth/floor beneath them; avoid moiré or harsh strobing scanlines, and add world-space scattering media (`$threejs-atmosphere-aerial-perspective`) when the projection beam passes through dusty air at architectural scale.
+- **Holographic and projected light:** keep projected holograms additive and emissive while casting matching colored bounce onto the plinth or floor. Avoid moiré and harsh strobing scanlines. If a beam passes through dusty air, use the target's world-space scattering medium rather than a screen-position overlay.
 
 ## Subject and character lighting
 

@@ -200,6 +200,10 @@ For game creation or game development, resolve installed `game-development`
 before rendering the Worker task. Use its evidence-based specialist selection,
 not a full game catalog. Supply only selected names and portable resolved paths,
 the accepted playable outcome, engine/language evidence, and proof obligations.
+For visual work, include the accepted direction, player cues, and minimum-tier
+and reduced-motion proof as applicable. Use the triage entry to distinguish a
+visual brief, Three.js world dressing, and a gameplay event effect. Do not
+infer WebGPU or Rust from visual work alone.
 Resolve `rust-wasm` for actual Rust-to-WebAssembly work, explicit work on that
 boundary, or a stated CPU-heavy simulation requirement in a new unconstrained
 web game. The last case is affirmative design evidence for the preferred

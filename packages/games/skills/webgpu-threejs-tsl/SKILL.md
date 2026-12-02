@@ -25,7 +25,7 @@ material.colorNode = color(0xff0000).mul(oscSine(time));
 ### Documentation
 
 - `docs/core-concepts.md` - Types, operators, uniforms, control flow
-- `docs/materials.md` - Node materials and all properties
+- `docs/materials.md` - Node materials, PBR masking, and runtime look development
 - `docs/compute-shaders.md` - GPU compute with instanced arrays
 - `docs/post-processing.md` - Built-in and custom effects
 - `docs/wgsl-integration.md` - Custom WGSL functions
@@ -98,6 +98,11 @@ const fresnel = Fn(([power = 2.0]) => {
 - Building post-processing pipelines
 - Migrating from GLSL to TSL
 - Implementing visual effects (particles, water, terrain, etc.)
+
+Use `game-vfx` to define what player-facing effects communicate and what
+survives reduced motion. Use this skill only when the target needs TSL or the
+WebGPU renderer. A gameplay cue, environment edit, or baked glTF material
+does not by itself require either.
 
 ## Resources
 

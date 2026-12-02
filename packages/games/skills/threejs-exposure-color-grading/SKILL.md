@@ -35,4 +35,9 @@ Read [references/scene-referred-color-pipeline.md](references/scene-referred-col
 
 ## Routing boundary
 
-This skill owns exposure anchoring/adaptation, tone-map ownership, scene- and display-referred grading, LUTs, and subtle lens/sensor traits. Use `$threejs-lighting-and-gi` for key-to-fill contrast and warm/cool light balance; `$threejs-bloom` for HDR veiling glare; `$threejs-procedural-vfx` for standalone filmic HDR lens-flare compositors; `$threejs-temporal-stability` for AA and motion noise; and `$threejs-image-pipeline` when coordinating shared buffers across multiple image-space systems.
+This skill owns exposure, tone-map ownership, grading, LUTs, and subtle lens
+traits. Use `threejs-lighting-and-gi` for key-to-fill contrast and
+`threejs-temporal-stability` for AA and motion noise. Use `game-vfx` for the
+readability of a gameplay cue that uses glow, not for standalone optical
+simulation. For actual TSL passes, see `webgpu-threejs-tsl`. For other
+renderers, follow their established render graph and bloom or flare mechanism.

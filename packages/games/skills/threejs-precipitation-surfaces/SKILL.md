@@ -62,8 +62,9 @@ compression, and procedural raindrop ring normal perturbation in Three.js WebGPU
 
 ## Routing boundary
 
-Use `$threejs-terrain-and-landscapes` for static landform snow distribution, rock/cliff strata, dunes, and ground foundations without active falling weather particles. Use `$threejs-water-optics` for bounded pool simulation, caustics, Fresnel,
-refraction, and Beer-Lambert water volumes. Use `$threejs-procedural-vfx` for
-general sparks, plasma, trails, and non-weather particles. Use
-`$threejs-temporal-surfaces` for screen-space touch history or frost clearing.
+Use `threejs-environment-art` for static terrain and snow dressing without
+falling weather. Use `game-vfx` for non-weather sparks, trails, and gameplay
+effects. Bounded pool optics and screen-space touch history are separate
+mechanisms. Follow the target project's rendering methods for them and
+report any missing capability.
 This skill owns precipitation events and the surfaces they visibly alter.

@@ -50,4 +50,8 @@ and real-world scale cues.
 
 ## Routing boundary
 
-Use `$threejs-reference-reading` to decode physical identities and scale cues from a visual reference before solving camera parameters. Use `$threejs-procedural-animation` for object motion timelines, springs, docking, staging, and debris. This skill owns lens solving, back-projected layout framing, how the scene is viewed, and how camera modes hand off.
+This skill owns lens solving, back-projected framing, and camera handoffs.
+For a game's visual brief, use `game-art-direction` to interpret the reference.
+For object motion, use `blender-animation` or `threejs-animation` when their
+clip workflows apply. Follow the target's transform and timeline methods for
+procedural motion rather than putting object animation in the camera rig.
