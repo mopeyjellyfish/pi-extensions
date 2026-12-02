@@ -58,6 +58,7 @@ const ROOT_PROFILE = {
     "./packages/frontend-developer/prompts/improve-ui.md",
     "./packages/frontend-developer/prompts/generate-image.md",
     "./packages/trailer-production/prompts/trailer.md",
+    "./packages/games/prompts/add-multiplayer.md",
     "./node_modules/pi-subagents/prompts",
   ],
   subagents: { agents: ["./agents"] },
@@ -350,9 +351,9 @@ describe("package contracts", () => {
     for (const descriptor of packages) {
       await expect(validatePackage(descriptor)).resolves.toEqual([]);
     }
-    for (const [name, count] of [
-      ["games", 22],
-      ["rust", 1],
+    for (const [name, count, prompts] of [
+      ["games", 30, ["add-multiplayer.md"]],
+      ["rust", 1, []],
     ] as const) {
       const descriptor = packages.find(
         (entry) => entry.manifest["name"] === `@mopeyjellyfish/pi-${name}`,
@@ -360,6 +361,9 @@ describe("package contracts", () => {
       if (descriptor === undefined) throw new Error(`${name} package was not discovered.`);
       await expect(resolvePackageSkills(descriptor)).resolves.toHaveLength(count);
       await expect(resolvePackageEntrypoints(descriptor)).resolves.toEqual([]);
+      await expect(resolvePackagePrompts(descriptor)).resolves.toEqual(
+        prompts.map((prompt) => join(descriptor.root, "prompts", prompt)),
+      );
     }
     const gitConventions = packages.find(
       (descriptor) => descriptor.manifest["name"] === "@mopeyjellyfish/pi-git-conventions",

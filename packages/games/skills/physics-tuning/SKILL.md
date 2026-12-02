@@ -5,10 +5,11 @@ description: "Engine-neutral physics tuning with Godot checks: fixed timestep an
 
 # Physics tuning
 
-Most "bad physics" is a mismatch between the fixed-rate simulation and the variable-rate render
-loop, or untuned CCD, mass, damping and layer settings. This skill owns those engine-neutral
-decisions and the checks that prove them. The engine's bodies, callbacks and settings come from
-`godot-physics`, `unity-physics` or `roblox-physics`; load both when tuning inside an engine.
+Check whether the problem comes from fixed-step scheduling, presentation, or
+physics settings before changing solver parameters. Use this skill for
+engine-neutral decisions and their proof. Use the target engine's documentation
+for body APIs, callbacks, and settings. Resolve an engine skill only if it is
+installed and needed.
 
 ## When to use
 
@@ -50,11 +51,15 @@ func _physics_process(dt):                  # Unity: FixedUpdate()
 # depend on frame rate.
 ```
 
-Turn on the built-in interpolation: Godot `physics/common/physics_interpolation = true` (off by
-default; it covers 2D and 3D nodes), Unity `Rigidbody.interpolation = Interpolate` on the player
-and the bodies the camera follows. Hand-roll (`Engine.get_physics_interpolation_fraction()`,
-lerp previous to current) only for something the engine does not cover, and never both on one
-node.
+Use the engine's built-in interpolation when available. Godot provides
+`physics/common/physics_interpolation`. Unity provides `Rigidbody.interpolation`.
+For a custom loop, run whole fixed ticks from an accumulator and carry the
+fractional remainder. Render between the previous and current snapshots once,
+with one tick of steady-state latency. Do not simulate from that visual pose.
+Use a measured catch-up cap. Decide how offline play slows or pauses and how
+online play catches up or resyncs before the cap is hit. A suspended browser tab
+can leave a long gap, not a valid solver step. See the reference for a concrete
+schedule and proof recipe.
 
 ### 2. Tunnelling: CCD and a speed cap
 
@@ -155,10 +160,9 @@ func _initialize() -> void:
     quit(0)
 ```
 
-Movement done in the physics step prints the same position at both rates. A falling body moved
-in `_process` landed about 23 px apart after 2 s at 30 and 144 FPS in a test here, while the
-same code in `_physics_process` matched to the last digit. Any difference means simulation code
-is reading the frame `dt`.
+Compare positions at the same tick for the same initial state and input. A
+difference may come from a frame-dependent step, input timing, or unstable
+state order. A matching position alone does not prove deterministic replay.
 
 ## Check it
 
@@ -188,9 +192,9 @@ is reading the frame `dt`.
 - **Bodies that never sleep** burn CPU and twitch. Enable sleeping and check the thresholds.
 - **One-sided layer setup**: A scans B but B does not scan A. Check both directions of the
   matrix.
-- **Huge `dt` after a hitch** launches bodies. Clamp steps per frame (Godot
-  `physics/common/max_physics_steps_per_frame`, default 8; Unity Maximum Allowed Timestep). The
-  price is slow motion below `tick_rate / max_steps` FPS.
+- **Huge `dt` after a hitch** can launch bodies. Cap catch-up steps and handle
+  debt explicitly. Check Godot's `physics/common/max_physics_steps_per_frame`
+  or Unity's Maximum Allowed Timestep before adding your own loop.
 - **Teleports smear across the screen** with interpolation on. Godot: call
   `reset_physics_interpolation()` after moving the node. Unity: with interpolation on, the
   physics system owns the transform and ignores a direct `transform` write unless it is followed
@@ -204,9 +208,10 @@ is reading the frame `dt`.
 
 ## References
 
-- `references/timestep-and-ccd.md`: read when you need the accumulator loop and the clamp
-  trade-off, interpolation maths and teleport resets, substepping, CCD modes per engine, solver
-  iterations (including Jolt's settings), sleeping, or the stability checklist.
+- [Timestep, CCD, and stability](references/timestep-and-ccd.md): use for
+  time accumulation, render interpolation, overload and resume policy, and a
+  concrete timing proof. Also covers CCD modes, substeps versus solver
+  iterations, sleeping, and the stability checklist.
 
 ## Related skills
 

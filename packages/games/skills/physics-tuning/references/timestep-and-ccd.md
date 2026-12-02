@@ -1,73 +1,118 @@
 # Fixed timestep, interpolation, CCD, and stability
 
-Contents: why a fixed timestep; the accumulator loop; render interpolation;
-substepping; continuous collision detection; solver iterations and stability;
-sleeping; stability checklist.
+Read the loop and evidence recipe for scheduling, catch-up, or interpolation
+work. The later sections cover collision and solver tuning.
 
 ## Why a fixed timestep
 
-Numerical integration and collision resolution are sensitive to step size. With a
-variable `dt`, the same scene behaves differently at 30 vs 144 FPS — springs gain
-energy, fast objects tunnel more, stacks settle differently. A **constant** `dt`
-makes the simulation consistent and far more reproducible.
+The solver advances the game clock by a constant `dt`. Rendering can happen
+at a different rate. Integration, contact detection, and constraints can
+change behavior with step size. Do not feed display-frame intervals to the
+solver, or use a shorter step just to empty the time accumulator.
 
-## The accumulator loop (engine-neutral)
+## Schedule whole ticks and carry the fraction
 
-Engines implement this for you; understanding it explains the settings.
+If the engine already owns fixed stepping, use its physics callback and
+interpolation settings. Do not schedule a second physics loop. For a custom
+loop, decide `dt`, a per-frame step cap, and an overload policy first.
 
-```python
-PHYSICS_HZ = 60
-FIXED_DT = 1.0 / PHYSICS_HZ
-accumulator = 0.0
-MAX_STEPS = 5            # cap to avoid the "spiral of death" after a hitch
+1. Start both render snapshots at the initial state. On the first display
+   callback, establish the frame clock baseline rather than adding a delta.
+2. Add elapsed frame time in seconds to the accumulator. While at least one
+   tick is due and the budget permits, preserve the current snapshot as
+   previous, simulate exactly `dt` with the inputs for that tick, capture the
+   new current snapshot, and subtract `dt`. Zero steps on a frame is normal.
+3. If less than one tick remains, carry that fraction into the next frame.
+   For example, with a 20 ms tick and frame intervals of 14, 14, and 32 ms,
+   run 0, 1, and 2 steps, leaving 14, 8, and 0 ms. If the cap leaves whole
+   ticks outstanding, that is **time debt**, not an interpolation fraction.
 
-def frame(render_dt):
-    global accumulator
-    accumulator += min(render_dt, FIXED_DT * MAX_STEPS)   # clamp giant dt spikes
-    steps = 0
-    while accumulator >= FIXED_DT and steps < MAX_STEPS:
-        store_previous_state()        # for interpolation
-        physics_step(FIXED_DT)        # ALL simulation uses the constant dt
-        accumulator -= FIXED_DT
-        steps += 1
-    alpha = accumulator / FIXED_DT    # leftover fraction toward the next tick
-    render(interpolate(prev_state, curr_state, alpha))
-```
+Use the browser's `requestAnimationFrame` timestamp to measure display
+intervals, converting milliseconds to seconds once. It reflects the display's
+cadence, not a 60 Hz contract. Background callbacks commonly stop. Detect
+visibility changes and long gaps. Rebase the frame clock on return. Do not
+replay every missed display callback or send an oversized step to the solver.
 
-- Running 0, 1, or several physics steps per frame is normal and correct.
-- Clamping `render_dt` (and `MAX_STEPS`) prevents a slow frame from requesting
-  dozens of steps, which would make the game slower still — the "spiral of death".
-- The price of the clamp: when rendering falls below `PHYSICS_HZ / MAX_STEPS`
-  FPS, the game runs in slow motion. Godot's equivalent is
-  `physics/common/max_physics_steps_per_frame` (default 8; raise it if you raise
-  the tick rate a lot); Unity's is _Maximum Allowed Timestep_, which bounds
-  `FixedUpdate` calls per frame to `maximumDeltaTime / fixedDeltaTime`.
+## Budget catch-up and choose what happens to debt
+
+Pick a cap from measured on-device cost. A tick budget of `dt` is not a
+target cost. Leave headroom for rendering, input, and temporary catch-up.
+If stepping costs as much wall time as it advances in simulation time, more
+steps increase the next frame's debt. Track tick costs and cap hits instead
+of automatically raising the cap. Reduce cost or change the tick budget with
+evidence if overload is sustained.
+
+- **Offline:** A hitch can leave a bounded number of whole ticks to catch up.
+  Beyond the bound, explicitly pause or drop elapsed wall time and let the
+  simulation run slow relative to the clock. Retain the fractional remainder
+  unless intentionally restarting the clock after a pause. Count discarded
+  time. Do not advance the simulation's tick ID for time you did not simulate.
+- **Online:** The local render or prediction clock can fall behind. Do not
+  discard authoritative ticks, fabricate historical inputs, or stretch `dt`.
+  Catch up within the agreed window. Otherwise stop stale prediction and
+  resync from an authoritative state or use the session's recovery protocol.
+  Deterministic lockstep needs a checkpoint, a coordinated pause, or rejoin,
+  not a local reset of the shared timeline. On return from a suspended tab,
+  check freshness before resuming. Treat server overload as a simulation or
+  capacity issue, not a reason to skip authoritative steps.
+- **Display with debt:** Do not pass `accumulator / dt` as an interpolation
+  factor if whole ticks remain. Hold the latest valid pose or use the target's
+  explicit resync presentation until the timeline can interpolate again.
 
 ## Render interpolation
 
-The render frame almost never lands exactly on a physics tick, so drawing the raw
-physics transform stutters. Interpolate the _visual_ between the previous and
-current physics states by `alpha`:
+Drawing only the latest completed physics pose can stutter as display and
+physics ticks drift past one another. At draw time, blend positions linearly
+and blend orientations along the shortest rotation path. Start at the previous
+pose for `alpha = 0` and approach the current pose as `alpha` approaches `1`.
 
-```text
-visual_pos = lerp(prev_pos, curr_pos, alpha)
-visual_rot = slerp(prev_rot, curr_rot, alpha)   # rotations: spherical lerp
-```
+In steady state, `alpha = remainder / dt` and rendering samples one physics
+tick behind the clock admitted to the simulation. At 60 Hz that is about
+16.7 ms of deliberate delay. It is not a measure of total input latency.
+Never feed the interpolated pose back into collisions or authoritative state.
+Prefer the engine's built-in interpolation. Apply it only once per transform.
+On a teleport, respawn, or authoritative reset, set both snapshots to the
+new pose, or use the engine's interpolation reset, so drawing does not slide
+through the discontinuity.
 
-This adds up to one physics step of latency but removes stutter. Engines expose
-it directly: Unity `Rigidbody.interpolation = Interpolate` (or `Extrapolate`),
-Godot `physics/common/physics_interpolation` / `get_physics_interpolation_fraction()`.
-Prefer the built-in; hand-roll only for objects the engine doesn't cover. After a
-teleport, reset the history (Godot `reset_physics_interpolation()` after the move;
-in a hand-rolled version set `prev_state = curr_state`) or the object visibly
-slides from its old position.
+## Distinguish the rates
 
-## Substepping
+A **simulation tick** advances authoritative gameplay and selects its input.
+A **solver substep** divides that tick into smaller intervals for contacts and
+joints. For example, current Box2D takes `timeStep` and `subStepCount` in
+`b2World_Step`: a 60 Hz step with four substeps still advances `1/60` s and
+does not run gameplay four times. Substeps are also distinct from repeated
+constraint iterations. More substeps cost CPU and do not substitute for a
+measured CCD test. A **network tick or send rate** is a protocol cadence and
+need not match the solver or display. Do not tie it to `requestAnimationFrame`.
 
-For very fast bodies or stiff joints, sub-divide each physics step into N
-substeps (smaller `dt`) for accuracy, at CPU cost. Many engines expose a max
-substep / solver substep count. Raise it when fast or stiff systems misbehave;
-lower it to save CPU.
+## Verify the timing contract
+
+1. Run the real fixed step headless with identical initial state and a
+   recorded input stream indexed by simulation tick. Drive it with virtual
+   30, 60, and 144 Hz display schedules. Compare completed tick IDs, gameplay
+   events, and state at matching ticks. Assert exact hashes only if exact replay
+   is a requirement. Otherwise name the allowed numeric tolerance.
+2. Add a fractional-frame sequence, a hitch that reaches the cap, and a
+   multi-second suspend/resume. Record frame interval, steps per frame, tick ID,
+   fractional remainder, outstanding whole ticks, dropped time or resync,
+   and interpolation factor. Assert constant `dt`, the step cap, fraction carry,
+   and the chosen offline or online recovery. Verify no stale lerp after reset.
+3. At the target scene load and on a target device, report median and p95 tick
+   cost, peak work per frame, and cap-hit frequency. Observe smooth motion at a
+   display rate unrelated to the tick rate. For a browser, verify a real tab
+   suspend and return as well as the virtual-clock test.
+
+Fixed `dt` removes a source of variation, not all variation. If exact replay
+matters, control initial state, input ordering, random streams, iteration and
+creation order, and numeric/build differences. Verify replay across the builds
+and platforms that must agree. Even a deterministic physics library does not
+make the rest of a game deterministic.
+
+Sources for these distinct concerns: [Gaffer on Games: Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/)
+for scheduling and interpolation, [current Box2D simulation documentation](https://box2d.org/documentation/md_simulation.html)
+for solver substeps and determinism, and [MDN: `requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
+for browser cadence and timestamps.
 
 ## Continuous collision detection (CCD)
 
@@ -117,7 +162,7 @@ right events (collisions, force application).
 ## Stability checklist
 
 - Physics in the fixed step; rendering interpolated.
-- `render_dt` and step count clamped against hitches.
+- Step count bounded against hitches, with an explicit debt and resume policy.
 - CCD on fast/small bodies; max velocity capped.
 - Mass ratios modest; gravity_scale/drag tuned for feel, not mass.
 - Solver iterations high enough for your stacks/joints.

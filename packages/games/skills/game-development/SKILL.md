@@ -65,11 +65,19 @@ Select the smallest set supported by the request or inspected source:
 | ------------------------------------------------------------------------------- | -------------------------------- |
 | Playable loop verification, input-to-outcome proof, motion filmstrips           | `game-loop-and-visual-critic`    |
 | Hit feedback, shake, hit-stop, squash, knockback                                | `game-feel`                      |
+| Named actions, rebinding, dropped taps, controller deadzones, touch controls    | `input-systems`                  |
+| Game HUD, pause/settings flow, safe areas, focus and menu navigation            | `game-ui-ux`                     |
+| NPC perception, decisions, steering, and pathfinding                            | `game-ai`                        |
+| Seeded maps, terrain, tile constraints or loot                                  | `procedural-gen`                 |
+| 2D jump feel, coyote time, wall jumps, and platformer checkpoints               | `platformer`                     |
+| Live online rooms, synchronization, prediction, or transport fallback           | `realtime-multiplayer`           |
 | Level layout, traversal metrics, gates, pacing                                  | `level-design`                   |
 | Follow, orbit, first-person framing, camera collision                           | `camera-systems`                 |
 | Fixed step, collision tunnelling, damping, solver settings                      | `physics-tuning`                 |
 | Vehicle or character controller, solver continuity, velocity-feedforward follow | `sim-feel-and-continuity-lab`    |
 | Author or condition 3D assets; PBR/HDRI sourcing and geometry gates             | `blender-game-asset-pipeline`    |
+| Author keyframes, shape keys or Actions/NLA in Blender for a game asset         | `blender-animation`              |
+| Play or blend Three.js glTF clips, skeletal poses, or morph targets             | `threejs-animation`              |
 | WebAudio synthesis, foley, mix buses, WAV diagnostics                           | `webaudio-foley-and-mix`         |
 | Three.js WebGPU renderer, TSL, compute, WGSL                                    | `webgpu-threejs-tsl`             |
 | Three.js lens solve, camera rigs, cinematic framing                             | `threejs-camera-direction`       |
@@ -91,6 +99,19 @@ framing and `threejs-camera-direction` for Three.js-specific camera work. Add
 animation. Use `physics-tuning` for timestep and collision settings, not as a
 reason to rewrite gameplay. Engine-neutral guidance can apply to engines whose
 companion skills are not installed; do not claim those companions loaded.
+
+Select `input-systems` for input capture and bindings. Add `platformer` only
+for jump eligibility and traversal, or `game-ui-ux` only for HUD or menu flow.
+Use `game-ai` for NPC movement decisions, not to generate its map. Use
+`procedural-gen` for a generated map and `level-design` only when its pacing
+or reachable traversal also needs design work. Use `blender-animation` to
+author or export a clip and `threejs-animation` to play it in the game. Using
+an existing clip does not call for Blender. Using Three.js does not select
+its animation skill without animation work.
+
+Use `realtime-multiplayer` only for real-time online play or a measured netcode
+problem. Local co-op or turn-based play does not select it. Add another skill
+only for a separate concern such as render-tick scheduling or room menu focus.
 
 ## Rust WebAssembly is an optional route
 
