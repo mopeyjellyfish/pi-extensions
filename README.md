@@ -41,6 +41,10 @@ It loads:
 - `pi-simple-english`, including its pragmatic ASD-STE100 writing guidance;
 - complete `pi-go` skills for Go programming and delivery;
 - [`pi-typescript`](packages/typescript/README.md), with five progressive-disclosure skills for JavaScript-native TypeScript implementation, library design, testing, review, and incremental modernization;
+- [`pi-games`](packages/games/README.md), with the `game-development` triage entry,
+  21 game specialists, and optional analysis helpers;
+- [`pi-rust`](packages/rust/README.md), with independently installable Rust
+  WebAssembly guidance under `MIT AND BSD-3-Clause`;
 - [`pi-grafana-skills`](packages/grafana-skills/README.md), which redistributes
   Grafana's official `grafana-oss`, `dashboarding`, and `promql` skills;
 - [`pi-trailer-production`](packages/trailer-production/README.md), with one
@@ -85,6 +89,22 @@ remain discovery candidates, and handoffs supply evidence-selected names or
 portable resolved references for fresh children. Independent
 installations record an unavailable companion and use bounded direct-parent
 target-repository TypeScript standards without claiming it loaded.
+
+Game creation and game development resolve installed `game-development` before
+implementation. It selects only task-supported specialists and passes their
+resolved paths to the fresh Worker, not a full catalog. Rust WebAssembly work
+resolves `rust-wasm` only with actual Rust-to-Wasm evidence or an explicit
+request for that boundary. A browser game or third-party `.wasm` file alone does
+not select it. Non-game Rust Wasm work uses the Rust skill directly. The two
+packages have no hard dependency on each other; missing companions use a
+reported, bounded target-repository fallback. See the game README for manual
+selection examples and optional helper prerequisites.
+For new unconstrained high-quality 2D and 3D web games, the preferred design is
+Three.js rendering, applicable Blender asset work, and Rust/Wasm for CPU-heavy
+simulation. A stated greenfield CPU-heavy requirement selects `rust-wasm`
+before `.rs` files exist. Standalone `bevy_ecs` is optional for many interacting
+entities, not full Bevy or a replacement renderer. Existing stacks and
+lightweight JavaScript games do not inherit a Rust requirement.
 
 `/code-review [target] [--deep] [--comment] [--fix]` pins one local or
 pull-request diff. The ordinary route is one integrated fresh fixed-diff review
@@ -497,25 +517,27 @@ when the task needs its capability. `pi-hashline` adapts Hashline from
 [Oh My Pi](https://github.com/can1357/oh-my-pi) by Can Bölük under the MIT
 license.
 
-| Package                                                          | Add when you need                                                                 |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`pi-frontend-developer`](packages/frontend-developer/README.md) | Deliberate frontend design, implementation, visual validation, or image evidence. |
-| [`pi-engineering`](packages/engineering/README.md)               | Focused TDD, debugging, design, domain, or review skills beyond `implement`.      |
-| [`pi-feature-flow`](packages/feature-flow/README.md)             | Shape and planning without the root profile.                                      |
-| [`pi-git-conventions`](packages/git-conventions/README.md)       | Git delivery skills without the root profile.                                     |
-| [`pi-github`](packages/github/README.md)                         | GitHub CLI workflows without the root profile.                                    |
-| [`pi-go`](packages/go/README.md)                                 | Idiomatic Go programming guidance.                                                |
-| [`pi-grafana-skills`](packages/grafana-skills/README.md)         | Grafana OSS administration, dashboard authoring, and PromQL guidance.             |
-| [`pi-hashline`](packages/hashline/README.md)                     | Anchored reads and fail-closed Hashline edits without the root profile.           |
-| [`pi-lsp`](packages/lsp/README.md)                               | Semantic navigation, diagnostics, or refactoring for a supported language server. |
-| [`pi-playwright-cleanup`](packages/playwright-cleanup/README.md) | Ownership and cleanup of browser sessions.                                        |
-| [`pi-productivity`](packages/productivity/README.md)             | Clearer agent instructions.                                                       |
-| [`pi-question`](packages/question/README.md)                     | Structured questions without the root profile.                                    |
-| [`pi-simple-english`](packages/simple-english/README.md)         | Pragmatic ASD-STE100 writing guidance.                                            |
-| [`pi-status-line`](packages/status-line/README.md)               | Powerlevel10k-style status without the root profile.                              |
-| [`pi-todo`](packages/todo/README.md)                             | A small session task list.                                                        |
-| [`pi-web-search`](packages/web-search/README.md)                 | Provider-backed web research without the root profile.                            |
-| [`pi-worktrunk`](packages/worktrunk/README.md)                   | Worktree routing without the root profile.                                        |
+| Package                                                          | Add when you need                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [`pi-frontend-developer`](packages/frontend-developer/README.md) | Deliberate frontend design, implementation, visual validation, or image evidence.          |
+| [`pi-engineering`](packages/engineering/README.md)               | Focused TDD, debugging, design, domain, or review skills beyond `implement`.               |
+| [`pi-feature-flow`](packages/feature-flow/README.md)             | Shape and planning without the root profile.                                               |
+| [`pi-games`](packages/games/README.md)                           | Selective game development, gameplay and Three.js methods, assets, audio, and diagnostics. |
+| [`pi-git-conventions`](packages/git-conventions/README.md)       | Git delivery skills without the root profile.                                              |
+| [`pi-github`](packages/github/README.md)                         | GitHub CLI workflows without the root profile.                                             |
+| [`pi-go`](packages/go/README.md)                                 | Idiomatic Go programming guidance.                                                         |
+| [`pi-grafana-skills`](packages/grafana-skills/README.md)         | Grafana OSS administration, dashboard authoring, and PromQL guidance.                      |
+| [`pi-hashline`](packages/hashline/README.md)                     | Anchored reads and fail-closed Hashline edits without the root profile.                    |
+| [`pi-lsp`](packages/lsp/README.md)                               | Semantic navigation, diagnostics, or refactoring for a supported language server.          |
+| [`pi-playwright-cleanup`](packages/playwright-cleanup/README.md) | Ownership and cleanup of browser sessions.                                                 |
+| [`pi-productivity`](packages/productivity/README.md)             | Clearer agent instructions.                                                                |
+| [`pi-question`](packages/question/README.md)                     | Structured questions without the root profile.                                             |
+| [`pi-rust`](packages/rust/README.md)                             | Rust WebAssembly targets, host integration, WASI, errors, and size optimization.           |
+| [`pi-simple-english`](packages/simple-english/README.md)         | Pragmatic ASD-STE100 writing guidance.                                                     |
+| [`pi-status-line`](packages/status-line/README.md)               | Powerlevel10k-style status without the root profile.                                       |
+| [`pi-todo`](packages/todo/README.md)                             | A small session task list.                                                                 |
+| [`pi-web-search`](packages/web-search/README.md)                 | Provider-backed web research without the root profile.                                     |
+| [`pi-worktrunk`](packages/worktrunk/README.md)                   | Worktree routing without the root profile.                                                 |
 
 The enabled Worktrunk resources need [Worktrunk](https://worktrunk.dev)
 installed separately. The GitHub workflow skills need an authenticated

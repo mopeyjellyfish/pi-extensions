@@ -34,6 +34,7 @@ const PACKAGE_LICENSE_EXCEPTIONS: Readonly<Record<string, string>> = {
   "@mopeyjellyfish/pi-frontend-developer": "MIT AND Apache-2.0",
   "@mopeyjellyfish/pi-engineering": "MIT AND Apache-2.0",
   "@mopeyjellyfish/pi-grafana-skills": "Apache-2.0",
+  "@mopeyjellyfish/pi-rust": "MIT AND BSD-3-Clause",
 };
 const DEFAULT_PACKAGE_LICENSE = "MIT";
 
@@ -484,6 +485,8 @@ const ROOT_PROFILE: RootProfile = {
     "./packages/grafana-skills/skills",
     "./packages/typescript/skills",
     "./packages/trailer-production/skills",
+    "./packages/games/skills",
+    "./packages/rust/skills",
   ],
   prompts: [
     "./packages/feature-flow/prompts/shape.md",

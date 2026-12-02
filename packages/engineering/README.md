@@ -63,6 +63,20 @@ agents, tools, or skills.
 Implementation handoffs explicitly name `Authority` and `Applicable methods`.
 They carry permitted actions, user opt-outs, evidence-selected methods, and
 unavailable companions without granting the writer publication authority.
+
+Game requests resolve installed `game-development` to select only applicable
+specialist methods. `implement` passes those names, portable resolved paths,
+playable outcome, engine/language evidence, and proof obligations to the fresh
+writer. It does not preload the game catalog. Actual Rust-to-WebAssembly work
+can select installed `rust-wasm`; browser games, native Rust, or unrelated
+`.wasm` files alone do not. Non-game Rust Wasm work selects that skill directly.
+The game and Rust packages are optional companions. Missing methods use a
+reported, bounded direct-parent target-repository fallback, not guessed paths.
+A stated CPU-heavy simulation requirement in a new unconstrained web game
+counts as Rust/Wasm design evidence before `.rs` files exist. The triage entry
+owns Three.js/Blender defaults and practical fixed-step, batched-interop
+guidance; existing stacks and lightweight JavaScript games remain valid.
+
 Normal non-trivial writes use the implementation writer capability through
 `implement`. A factual research capability resolves one named repository or
 primary-source evidence gap, and a mechanical support capability performs a

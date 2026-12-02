@@ -138,6 +138,30 @@ export default tseslint.config(
     },
   },
   {
+    // These CLI modules also export reusable analysis and browser-harness APIs.
+    files: ["packages/games/skills/*/scripts/*.mjs"],
+    rules: { "unicorn/no-exports-in-scripts": "off" },
+  },
+  {
+    files: [
+      "packages/games/skills/*/examples/**/*.js",
+      "packages/games/skills/*/templates/*.js",
+      "packages/games/skills/threejs-scene-doctor/assets/scene-doctor.js",
+    ],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      // Templates resolve Three.js in the target project, not this skill package.
+      "import-x/no-unresolved": ["error", { ignore: ["^three(?:/|$)"] }],
+      // Standalone browser demos intentionally initialize themselves and export recipes.
+      "unicorn/no-top-level-side-effects": "off",
+    },
+  },
+  {
+    // The injected doctor intentionally exposes one browser-global diagnostic API.
+    files: ["packages/games/skills/threejs-scene-doctor/assets/scene-doctor.js"],
+    rules: { "unicorn/no-global-object-property-assignment": "off" },
+  },
+  {
     files: testFiles,
     ...vitest.configs.recommended,
     rules: {

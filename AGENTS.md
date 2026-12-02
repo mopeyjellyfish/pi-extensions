@@ -197,6 +197,22 @@ metadata and paths, not full instructions. Read `SKILL.md` on demand. Handoffs
 supply selected portable paths. Independent installation records an unavailable companion and uses bounded
 direct-parent target-repository TypeScript standards without claiming it loaded.
 
+Game creation and game development resolve installed `game-development` for
+evidence-based specialist selection. Fresh Workers receive only selected
+names and portable resolved paths, the playable outcome, engine/language
+evidence, and proof obligations. Do not preload the catalog. Resolve
+`rust-wasm` only for actual Rust-to-WebAssembly work or explicit work on that
+boundary, not browser games, native Rust, or unrelated `.wasm` dependencies.
+Non-game Rust Wasm work selects that skill directly. The game and Rust
+packages remain independent. Report missing companions and use bounded
+direct-parent target-repository standards without claiming they loaded.
+A stated CPU-heavy simulation requirement in a new unconstrained web game is
+affirmative evidence for the preferred Rust/Wasm route before `.rs` files
+exist. The game triage skill owns the Three.js/Blender defaults and practical
+fixed-step, batched-interop guidance. Preserve existing stacks and lightweight
+JavaScript loops; use standalone `bevy_ecs` only when entity interactions justify
+it, not full Bevy or a replacement renderer.
+
 `/code-review [target] [--deep] [--comment] [--fix]` uses one integrated
 fixed-diff review by default. Ordinary review honors available configured
 reviewer and parent contracts, without an Astra-only command stop. Risk selects

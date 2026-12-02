@@ -1,0 +1,39 @@
+{
+  "name": "@mopeyjellyfish/pi-games",
+  "version": "0.0.0",
+  "description": "Selective game development skills, diagnostics, and Three.js tools for Pi.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "files": [
+    "skills/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "keywords": [
+    "pi-package",
+    "pi-skill",
+    "game",
+    "threejs"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mopeyjellyfish/pi-extensions.git",
+    "directory": "packages/games"
+  },
+  "scripts": {
+    "test": "vitest run test"
+  },
+  "devDependencies": {
+    "vitest": "4.1.11"
+  }
+}

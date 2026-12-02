@@ -23,6 +23,12 @@
     { "type": "deps", "section": "Dependencies" }
   ],
   "packages": {
+    "packages/games": {
+      "release-type": "node"
+    },
+    "packages/rust": {
+      "release-type": "node"
+    },
     "packages/engineering": {
       "release-type": "node"
     },
