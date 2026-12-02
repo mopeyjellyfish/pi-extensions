@@ -196,6 +196,22 @@ expose metadata and paths. Read full `SKILL.md` instructions only on demand. Nev
 assume monorepo paths in a target repository. These fields carry existing limits and do not grant the writer
 publication authority.
 
+For game creation or game development, resolve installed `game-development`
+before rendering the Worker task. Use its evidence-based specialist selection,
+not a full game catalog. Supply only selected names and portable resolved paths,
+the accepted playable outcome, engine/language evidence, and proof obligations.
+Resolve `rust-wasm` for actual Rust-to-WebAssembly work, explicit work on that
+boundary, or a stated CPU-heavy simulation requirement in a new unconstrained
+web game. The last case is affirmative design evidence for the preferred
+Rust/Wasm route before `.rs` files exist. Browser games, third-party `.wasm`
+dependencies, native Rust, and unrelated toolchain files alone do not select it.
+Preserve existing stacks and lightweight JavaScript games. Carry the selected
+architecture and fixed-step/batched-boundary proof obligations into the handoff.
+Non-game Rust Wasm work resolves `rust-wasm` directly without game methods. If a
+companion is unavailable, record it and use bounded direct-parent
+target-repository standards without claiming it loaded. Independent installs
+need no game or Rust package dependency and must not guess monorepo paths.
+
 Give exact pitch and plan paths, complete bounded request, later user decisions,
 worktree, setup, and focused checks in those fields. `Goal` names the delivery
 unit, internal slice IDs/titles, and observable outcome. `Output` requires that

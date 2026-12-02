@@ -45,6 +45,9 @@ const ROOT_PROFILE = {
     "./packages/go/skills",
     "./packages/grafana-skills/skills",
     "./packages/typescript/skills",
+    "./packages/trailer-production/skills",
+    "./packages/games/skills",
+    "./packages/rust/skills",
   ],
   prompts: [
     "./packages/feature-flow/prompts/shape.md",
@@ -54,6 +57,7 @@ const ROOT_PROFILE = {
     "./packages/frontend-developer/prompts/design.md",
     "./packages/frontend-developer/prompts/improve-ui.md",
     "./packages/frontend-developer/prompts/generate-image.md",
+    "./packages/trailer-production/prompts/trailer.md",
     "./node_modules/pi-subagents/prompts",
   ],
   subagents: { agents: ["./agents"] },
@@ -302,6 +306,21 @@ describe("package contracts", () => {
     );
   });
 
+  it("accepts the Rust package's mixed license without weakening other packages", async () => {
+    expect.hasAssertions();
+    const rust = await fixtureWith({
+      name: "@mopeyjellyfish/pi-rust",
+      license: "MIT AND BSD-3-Clause",
+    });
+    expect(
+      (await validatePackage(rust)).filter((error) => error.includes("license must be")),
+    ).toEqual([]);
+    const wrongRust = await fixtureWith({ name: "@mopeyjellyfish/pi-rust", license: "MIT" });
+    await expect(validatePackage(wrongRust)).resolves.toContainEqual(
+      'minimal-extension: license must be "MIT AND BSD-3-Clause".',
+    );
+  });
+
   it("discovers and validates every installable Pi package and skill", async () => {
     expect.hasAssertions();
     const packages = await discoverProductionPackages();
@@ -309,6 +328,7 @@ describe("package contracts", () => {
       "@mopeyjellyfish/pi-engineering",
       "@mopeyjellyfish/pi-feature-flow",
       "@mopeyjellyfish/pi-frontend-developer",
+      "@mopeyjellyfish/pi-games",
       "@mopeyjellyfish/pi-git-conventions",
       "@mopeyjellyfish/pi-github",
       "@mopeyjellyfish/pi-go",
@@ -318,6 +338,7 @@ describe("package contracts", () => {
       "@mopeyjellyfish/pi-playwright-cleanup",
       "@mopeyjellyfish/pi-productivity",
       "@mopeyjellyfish/pi-question",
+      "@mopeyjellyfish/pi-rust",
       "@mopeyjellyfish/pi-simple-english",
       "@mopeyjellyfish/pi-status-line",
       "@mopeyjellyfish/pi-todo",
@@ -328,6 +349,17 @@ describe("package contracts", () => {
     ]);
     for (const descriptor of packages) {
       await expect(validatePackage(descriptor)).resolves.toEqual([]);
+    }
+    for (const [name, count] of [
+      ["games", 22],
+      ["rust", 1],
+    ] as const) {
+      const descriptor = packages.find(
+        (entry) => entry.manifest["name"] === `@mopeyjellyfish/pi-${name}`,
+      );
+      if (descriptor === undefined) throw new Error(`${name} package was not discovered.`);
+      await expect(resolvePackageSkills(descriptor)).resolves.toHaveLength(count);
+      await expect(resolvePackageEntrypoints(descriptor)).resolves.toEqual([]);
     }
     const gitConventions = packages.find(
       (descriptor) => descriptor.manifest["name"] === "@mopeyjellyfish/pi-git-conventions",

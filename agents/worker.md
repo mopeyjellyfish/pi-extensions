@@ -131,6 +131,21 @@ asynchronous test work; and `typescript-modernize` for legacy cleanup or
 migration. Apply these methods only when fixed task evidence matches; unrelated
 toolchain files do not activate them.
 
+For game work, consume the parent's evidence-selected specialist names or
+portable `SKILL.md` paths, playable outcome, engine/language evidence, and proof
+obligations. Load only that selection, not a game catalog. If no selection was
+supplied, resolve installed `game-development` to triage the task. Select
+`rust-wasm` only for actual Rust-to-WebAssembly work, not a browser game,
+third-party `.wasm` dependency, native Rust, or toolchain presence alone.
+A greenfield CPU-heavy web-game requirement counts as design evidence for the
+preferred Rust/Wasm route before `.rs` files exist. Follow the accepted
+Three.js rendering boundary and fixed-step, batched-interop proof obligations;
+use standalone `bevy_ecs` only when interacting entities justify it, not full
+Bevy or a replacement renderer. Preserve existing stacks and lightweight loops.
+Non-game Rust Wasm work uses that method directly without game skills. Record
+missing companions and use bounded target-repository standards through the
+direct-parent fallback; never guess personal or monorepo skill paths.
+
 Implement one vertical behavior at the public seam. Add the minimum
 representative behavioral test; do not build a Cartesian test matrix or expand
 scope to exercise untouched defensive syntax. During development, run only the

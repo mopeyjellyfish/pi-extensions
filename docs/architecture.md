@@ -105,6 +105,26 @@ portable resolved references for fresh children. An unavailable companion
 is recorded and uses bounded direct-parent target-repository TypeScript standards
 without claiming it loaded.
 
+Game development uses the installed `game-development` triage entry. It selects
+only specialists supported by the accepted playable outcome and inspected
+engine/language evidence. Engineering entry points and fresh-Worker handoffs
+preserve that selection as installed names and resolved portable paths, not a
+preloaded catalog. `pi-games` owns the game specialists and helpers; `pi-rust`
+owns `rust-wasm` and its references. They remain independent skill packages
+without runtime extensions or a hard companion dependency. Only actual
+Rust-to-WebAssembly work or an explicit request for that boundary selects
+`rust-wasm`; browser games and unrelated Wasm dependencies do not. Non-game
+Rust Wasm work selects the Rust skill directly. Missing companions use the
+reported, bounded target-repository fallback.
+For new unconstrained high-quality 2D and 3D web games, prefer Three.js rendering
+and applicable Blender asset authoring. A stated CPU-heavy simulation
+requirement is affirmative design evidence for Rust/Wasm before `.rs` files
+exist. Standalone `bevy_ecs` applies only when many interacting entities justify
+an ECS, not the full Bevy engine. JavaScript owns browser input/rendering; Rust
+uses fixed steps and batched interop. Measure simulation, transfer, and render
+budgets on target devices. Preserve existing stacks and lightweight loops;
+architecture is not a quality guarantee.
+
 The `/code-review [target] [--deep] [--comment] [--fix]` prompt is a thin entry
 to the Engineering method. Ordinary review uses one integrated fixed-diff pass
 and honors available configured reviewer/parent contracts. It does not require

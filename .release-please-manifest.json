@@ -1,4 +1,6 @@
 {
+  "packages/games": "0.0.0",
+  "packages/rust": "0.0.0",
   "packages/engineering": "0.0.0",
   "packages/feature-flow": "0.0.0",
   "packages/frontend-developer": "0.0.0",

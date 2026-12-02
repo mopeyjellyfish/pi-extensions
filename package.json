@@ -37,7 +37,9 @@
       "./packages/go/skills",
       "./packages/grafana-skills/skills",
       "./packages/typescript/skills",
-      "./packages/trailer-production/skills"
+      "./packages/trailer-production/skills",
+      "./packages/games/skills",
+      "./packages/rust/skills"
     ],
     "prompts": [
       "./packages/feature-flow/prompts/shape.md",

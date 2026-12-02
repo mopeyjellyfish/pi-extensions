@@ -60,6 +60,19 @@ If `implement` or the selected frontend methods are unavailable, the direct-pare
 fallback preserves the accepted evidence and records the unmet implementation or
 proof honestly.
 
+For game creation or game development, resolve installed `game-development`
+before implementation. It selects only task-supported gameplay, engine, asset,
+audio, and proof methods. Carry those selected names and resolved portable
+paths into `implement`; do not preload a game catalog. Resolve `rust-wasm`
+only for actual Rust-to-WebAssembly work or an explicit request for that
+boundary, never for a browser game or unrelated toolchain evidence alone.
+A stated CPU-heavy simulation requirement in a new unconstrained web game is
+affirmative design evidence for the preferred Rust/Wasm route before `.rs`
+files exist. Preserve existing stacks and lightweight JavaScript loops.
+Non-game Rust Wasm work uses `rust-wasm` directly, without game methods. Missing
+companions use a reported, bounded direct-parent target-repository fallback;
+never guess this repository's paths in the target project.
+
 The direct parent owns the user conversation, route choice, synthesis, final
 diff inspection, verification, and approval. Do not require a subagent package:
 each route retains its direct-parent fallback. If `shape` or

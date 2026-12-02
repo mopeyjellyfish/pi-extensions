@@ -1,0 +1,33 @@
+{
+  "name": "@mopeyjellyfish/pi-rust",
+  "version": "0.0.0",
+  "description": "Rust WebAssembly target, host, and optimization guidance for Pi.",
+  "license": "MIT AND BSD-3-Clause",
+  "type": "module",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "files": [
+    "skills/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "keywords": [
+    "pi-package",
+    "pi-skill",
+    "rust",
+    "wasm"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mopeyjellyfish/pi-extensions.git",
+    "directory": "packages/rust"
+  }
+}
