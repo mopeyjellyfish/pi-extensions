@@ -21,6 +21,7 @@ import { repositoryRoot, toPosixPath } from "../../scripts/lib/repository.ts";
 const temporaryRoots: string[] = [];
 const ROOT_PROFILE = {
   extensions: [
+    "./packages/antigravity-bridge/src/index.ts",
     "./packages/frontend-developer/src/index.ts",
     "./packages/hashline/src/index.ts",
     "./packages/playwright-cleanup/src/index.ts",
@@ -326,6 +327,7 @@ describe("package contracts", () => {
     expect.hasAssertions();
     const packages = await discoverProductionPackages();
     expect(packages.map((descriptor) => descriptor.manifest["name"])).toEqual([
+      "@mopeyjellyfish/pi-antigravity-bridge",
       "@mopeyjellyfish/pi-engineering",
       "@mopeyjellyfish/pi-feature-flow",
       "@mopeyjellyfish/pi-frontend-developer",
