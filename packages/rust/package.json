@@ -1,6 +1,6 @@
 {
   "name": "@mopeyjellyfish/pi-rust",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Rust WebAssembly target, host, and optimization guidance for Pi.",
   "license": "MIT AND BSD-3-Clause",
   "type": "module",

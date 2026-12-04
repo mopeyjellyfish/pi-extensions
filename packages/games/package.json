@@ -1,6 +1,6 @@
 {
   "name": "@mopeyjellyfish/pi-games",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Selective game development skills, diagnostics, and Three.js tools for Pi.",
   "license": "MIT AND Apache-2.0",
   "type": "module",
