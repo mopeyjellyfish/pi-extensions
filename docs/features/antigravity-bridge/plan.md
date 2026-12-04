@@ -190,7 +190,7 @@ Public seam: `pi.registerProvider("antigravity", …)` with `streamSimple` and
 
 ### Dependencies
 
-1.
+Slice 001.
 
 ### Execution lane and ownership
 
@@ -247,7 +247,7 @@ Public seam: tool-call and tool-result content in the provider stream.
 
 ### Dependencies
 
-2.
+Slice 002.
 
 ### Execution lane and ownership
 
@@ -304,7 +304,7 @@ Public seam: provider behavior across successive stream calls.
 
 ### Dependencies
 
-3.
+Slice 003.
 
 ### Execution lane and ownership
 
@@ -351,7 +351,7 @@ Public seam: the `/agy-usage` command and tool activation on model change.
 
 ### Dependencies
 
-2.
+Slice 002.
 
 ### Execution lane and ownership
 
