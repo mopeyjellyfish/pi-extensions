@@ -65,8 +65,10 @@ with network access; its before/after report needs `threejs-model-inspect` insta
   app already ships a Draco decoder and nothing is animated.
 - **WebP** shrinks the download only; GPU memory stays width x height x 4 bytes. **KTX2** stays compressed on the
   GPU: choose it when the inspect report's texture GPU memory is the problem (mobile, many textures).
-- Deeper control (individual commands, scripting, KTX2 slots, gltfjsx `--transform` for R3F) is in
-  `threejs-asset-pipeline`.
+- Use the glTF Transform documentation for individual commands. For gameplay
+  bindings, resolve installed `blender-game-asset-pipeline` and read its
+  `references/re-export-contract.md`. If that skill is missing, report it and
+  check the loaded asset against the target project's bindings.
 
 ## Anti-patterns
 

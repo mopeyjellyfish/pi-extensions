@@ -1,68 +1,75 @@
 ---
 name: game-development
-description: Triage game creation and development. Select task-supported gameplay, art direction, world art, effects, and proof skills. Prefer Three.js for new unconstrained high-quality 2D/3D web games and consider Rust/Wasm for CPU-heavy simulation.
+description: Triage game creation and development. Select gameplay, art, effects, and proof skills. For new unconstrained web games, prefer Three.js for 3D or 2.5D where depth, lighting, or perspective contributes to play. Prefer a 2D framework or Canvas for conventional 2D. Consider Rust/Wasm for CPU-heavy simulation.
 ---
 
 # Game development
 
-Start with the playable outcome: player action, observable response, success or
-failure, and the shortest runnable proof. Read the target repository's
-instructions and inspect its actual engine, language, assets, and tests. For a
-new game, establish the requested platform and smallest playable loop before
-supporting graphics or tooling. Ask only when an unresolved choice blocks work.
-This entry selects methods; it does not approve implementation or publication.
+Start with the playable outcome and shortest runnable proof. Read the target
+repository's instructions. Inspect its engine, language, assets, and tests.
+This entry selects methods. It does not approve implementation or publication.
+
+## Capture intent before building
+
+For a new game, record the main player action, the intended feeling, and one
+thing the game must not become. Ask what the human wants to direct personally.
+Agree on the target platform and the smallest playable loop before building
+supporting graphics or tooling. Ask follow-up questions only if work is blocked.
 
 ## Preferred architecture for new web games
 
-For a new unconstrained high-quality **2D or 3D web game**, recommend Three.js
-for rendering. Use Blender for model and texture authoring when the asset work
-justifies it, following the selected asset skills. Neither implies WebGPU or a
-particular art style. Preserve an existing stack or an explicit engine choice;
-do not migrate it solely to match these defaults.
+For a new unconstrained web game, prefer Three.js for 3D or for 2.5D when depth,
+lighting, or a perspective camera contributes to play. For a primarily sprite,
+tilemap, or conventional 2D game, prefer a 2D framework such as Phaser or use
+Canvas. Do not choose Three.js just to raise perceived quality. Preserve an
+existing stack or an explicit engine choice.
+
+Choose the renderer, authoring workflow, simulation language, and deployment
+reach separately. Use Blender where the model or texture work warrants it.
+For each choice, record the default, target devices, likely bottleneck, and
+one condition that would reverse the choice. Do not compare multiple engines
+by default. Three.js does not imply WebGPU. For GPU-rendered games that need
+broad reach, keep a playable WebGL 2 path and check essential cues there.
+Verify conventional 2D on its selected renderer. Canvas 2D needs no WebGL
+fallback.
 
 For CPU-intensive game loops or simulation, prefer Rust compiled to WebAssembly
-with Three.js rendering. A stated CPU-heavy simulation requirement in a
+with the selected renderer. A stated CPU-heavy simulation requirement in a
 greenfield web game is affirmative design evidence: select installed
 `rust-wasm` now, even before `.rs` files exist. Lightweight games can keep their
 loop in JavaScript; do not add Rust or an ECS without the corresponding need.
 
 Use standalone **`bevy_ecs`** when many entities with interacting components and
-systems justify an ECS. This is not the full Bevy engine and does not replace
-Three.js's renderer. Check the target's chosen crate version and Wasm-compatible
-features when implementing; this skill package installs no Rust crates.
+systems justify an ECS. This does not select the full Bevy engine or replace
+the renderer. Check the crate version and Wasm-compatible features.
 
 ### Keep the browser boundary small
 
-- JavaScript owns browser input, browser APIs, and Three.js rendering. Rust
-  owns the selected simulation state and advances it in fixed steps; pass time
-  from the browser rather than depend on a native Rust clock.
+- JavaScript owns browser input, browser APIs, and rendering. Rust owns the
+  selected simulation state and advances it in fixed steps. Pass time from the
+  browser rather than depend on a native Rust clock.
 - Batch input commands and render-state snapshots across Wasm. Prefer packed
   buffers or typed arrays over per-entity or per-component interop calls. Keep
   ownership explicit and refresh JavaScript views after Wasm memory growth.
-- Coordinate fixed-step accumulation and bounded catch-up in the browser
-  adapter. Interpolate render snapshots when needed; do not tie simulation
-  correctness to render frame rate.
-- Measure simulation, Wasm transfer, JavaScript update, and render CPU/GPU
-  budgets on target devices for both 2D and 3D. Verify the complete input-to-frame
-  loop and loading cost before claiming a performance gain. Architecture alone
-  does not establish AAA quality, good gameplay, or good art.
+- Accumulate fixed steps and bound catch-up in the browser adapter.
+  Interpolate render snapshots without tying simulation to frame rate.
+- Measure simulation, Wasm transfer, JavaScript update, rendering, and loading
+  cost on target devices before claiming a gain. Architecture alone does not
+  establish visual quality or good gameplay.
 
 For an actual Rust/Wasm browser simulation bridge, use the installed
 `rust-wasm` skill's game-snapshot reference for layout, lifetime, parity,
 and release-build evidence. Do not read that reference for JavaScript-only
 loops or cosmetic GPU effects.
 
-These are design defaults, not permission to add dependencies, a runtime
-extension, or a template. Keep target-repository approval and implementation
-boundaries. Non-game and non-Wasm work does not inherit this game architecture.
+These defaults authorize no new dependencies, extensions, or templates.
 
 ## Select, do not preload
 
 Resolve skills by installed name from the host's available-skill metadata. Read
 only the selected `SKILL.md` files and the references needed for the next step.
-Do not read every skill or preload an engine catalog. A proposed stack is not
-proof that an existing project uses it. Do not introduce Rust, WebGPU, a physics
-engine, or Blender merely because a skill is available.
+Do not preload an engine catalog or select tools merely because they are
+available. A proposed stack is not evidence of the existing stack.
 
 Select the smallest set supported by the request or inspected source:
 
@@ -72,6 +79,7 @@ Select the smallest set supported by the request or inspected source:
 | Three.js world blockout, terrain, scenery, wayfinding, or dressing              | `threejs-environment-art`        |
 | Gameplay telegraphs, particles, impact visuals, trails, or reduced-motion cues  | `game-vfx`                       |
 | Playable loop verification, input-to-outcome proof, motion filmstrips           | `game-loop-and-visual-critic`    |
+| Uncoached observation of an unfamiliar human's first session                    | `game-playtesting`               |
 | Hit feedback, shake, hit-stop, squash, knockback                                | `game-feel`                      |
 | Named actions, rebinding, dropped taps, controller deadzones, touch controls    | `input-systems`                  |
 | Game HUD, pause/settings flow, safe areas, focus and menu navigation            | `game-ui-ux`                     |
@@ -165,12 +173,14 @@ Re-evaluate the selection only when new task evidence changes the work.
 
 ## Prove the playable outcome
 
-Run the smallest loop first: input, game-state change, visible or audible
-response, success/failure, and reset when applicable. Use the target's existing
-test runner and browser or engine tools. Select the loop critic when checking
-playability or motion; select specialist visual or audio diagnostics only for
-those surfaces. Record actual evidence and unmet checks. A screenshot alone
-does not prove interaction, and a green helper self-test does not prove a game.
+Prove the goal, input, state change, cue, outcome, and reset or continuation.
+Use `game-loop-and-visual-critic` for runtime and motion evidence. Select
+`game-playtesting` only for first-session human observation, not automated
+checks. Keep runtime, director, and player verdicts separate. Report unmet
+checks. Neither a still image nor a helper self-test proves interaction.
+
+For a Three.js scene that must load, play, restart, and tear down, read the
+[scene lifecycle reference](references/threejs-scene-lifecycle.md).
 
 Run bundled scripts by resolving their paths from the selected skill directory.
 Check the selected helper's prerequisites before use. Optional downloads,

@@ -354,9 +354,9 @@ describe("package contracts", () => {
     for (const [name, count, prompts, requiredSkills] of [
       [
         "games",
-        33,
+        34,
         ["add-multiplayer.md"],
-        ["game-art-direction", "threejs-environment-art", "game-vfx"],
+        ["game-art-direction", "game-playtesting", "threejs-environment-art", "game-vfx"],
       ],
       ["rust", 1, [], ["rust-wasm"]],
     ] as const) {
