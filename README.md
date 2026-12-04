@@ -93,21 +93,23 @@ target-repository TypeScript standards without claiming it loaded.
 
 Game creation and game development resolve installed `game-development` before
 implementation. It selects only task-supported specialists and passes their
-resolved paths to the fresh Worker, not a full catalog. Rust WebAssembly work
-resolves `rust-wasm` only with actual Rust-to-Wasm evidence or an explicit
-request for that boundary. A browser game or third-party `.wasm` file alone does
-not select it. Non-game Rust Wasm work uses the Rust skill directly. The two
+resolved paths to the fresh Worker, not a full catalog. Resolve `rust-wasm` for
+Rust-to-Wasm work, an explicit request for that boundary, or the CPU-heavy
+design case below. A browser game or third-party `.wasm` file alone does not
+select it. Non-game Rust Wasm work uses the Rust skill directly. The two
 packages have no hard dependency on each other; missing companions use a
 reported, bounded target-repository fallback. See the game README for manual
 selection examples and optional helper prerequisites.
-For new unconstrained high-quality 2D and 3D web games, the preferred design is
-Three.js rendering, applicable Blender asset work, and Rust/Wasm for CPU-heavy
-simulation. A stated greenfield CPU-heavy requirement selects `rust-wasm`
-before `.rs` files exist. Standalone `bevy_ecs` is optional for many interacting
-entities, not full Bevy or a replacement renderer. Existing stacks and
-lightweight JavaScript games do not inherit a Rust requirement.
+For new unconstrained web games, prefer Three.js for 3D and for 2.5D where
+depth, lighting, or perspective contributes to play. For sprite, tilemap, or
+conventional 2D, prefer a 2D framework or Canvas. Use Blender where the assets
+warrant it. A stated greenfield CPU-heavy simulation requirement selects
+`rust-wasm` before `.rs` files exist. Use standalone `bevy_ecs` only when
+entity interactions justify it, not full Bevy or a replacement renderer.
+Preserve existing stacks and lightweight JavaScript loops.
 Visual identity, Three.js world dressing, and event effects use separate
-methods. See the [game art and effects selection guide](packages/games/README.md#game-art-and-effects).
+methods. Use `game-playtesting` to observe an unfamiliar human's first session.
+See the [game art and effects selection guide](packages/games/README.md#game-art-and-effects).
 
 `/code-review [target] [--deep] [--comment] [--fix]` pins one local or
 pull-request diff. The ordinary route is one integrated fresh fixed-diff review

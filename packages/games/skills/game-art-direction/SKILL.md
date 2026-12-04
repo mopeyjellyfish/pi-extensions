@@ -61,12 +61,29 @@ failure case, such as the target against the brightest allowed background.
 If you cannot run the game or get a fresh observer, record what was assessed
 and what remains unverified.
 
+## Revise with the director
+
+Turn the director's note into three items: what changes, what stays fixed,
+and what the director will compare. For example, make the gallery more
+mysterious by darkening its walls. Keep the repair target easy to find.
+
+Save the starting state as a named preset so you can restore it. Make one
+alternative. Compare both in motion at the same playable moment, with the
+same camera, action, and renderer conditions. Ask the director to accept,
+reject, or adjust the revision. Track time to an accepted revision, not time
+to the first screenshot.
+
+If live tuning helps, expose only the decision values, such as key-light
+warmth or cue intensity, in a development-only panel. Export accepted values
+back to source defaults.
+
 Select companions by installed name only for work they own:
 
 - `threejs-environment-art` for a Three.js world and its dressing.
 - `blender-game-asset-pipeline` for authored assets and baked materials.
 - `game-vfx` for event-driven world effects and their fallback cues.
 - `game-ui-ux` for HUD and menu presentation.
+- `game-playtesting` for first-session player comprehension without coaching.
 - `game-loop-and-visual-critic` for playable-loop evidence, or
   `threejs-visual-validation` for Three.js visual controls and comparisons.
 

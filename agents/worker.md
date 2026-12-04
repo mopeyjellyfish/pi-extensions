@@ -143,7 +143,7 @@ supplied, resolve installed `game-development` to triage the task. Select
 third-party `.wasm` dependency, native Rust, or toolchain presence alone.
 A greenfield CPU-heavy web-game requirement counts as design evidence for the
 preferred Rust/Wasm route before `.rs` files exist. Follow the accepted
-Three.js rendering boundary and fixed-step, batched-interop proof obligations;
+renderer boundary and fixed-step, batched-interop proof obligations;
 use standalone `bevy_ecs` only when interacting entities justify it, not full
 Bevy or a replacement renderer. Preserve existing stacks and lightweight loops.
 Non-game Rust Wasm work uses that method directly without game skills. Record

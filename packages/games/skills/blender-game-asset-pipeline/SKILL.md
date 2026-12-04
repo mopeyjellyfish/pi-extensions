@@ -15,7 +15,7 @@ Left unguarded, coding agents build 3D game assets by stacking `bpy.ops.mesh.pri
 
 This skill defines a repeatable headless Blender pipeline plus two zero-dependency CLI tools:
 
-- `scripts/box_score.py` — Audits any `.glb` binary for programmer-box geometry, inverted normals, and missing UVs.
+- `scripts/box_score.py` — Audits `.glb` files with uncompressed geometry for programmer-box geometry, inverted normals, and missing UVs.
 - `scripts/fetch_polyhaven_cc0.py` — Searches and downloads CC0 scanned PBR texture sets & HDRI skies from Poly Haven with MD5 verification, real-world physical meter dimensions, and automatic `ATTRIBUTION.md` logging.
 
 For authored surface families, read
@@ -23,10 +23,15 @@ For authored surface families, read
 building the kit. It covers swatches, texture scale, baking, export wiring, and
 target-renderer proof. Resolve `game-art-direction` for a missing visual brief
 and `threejs-environment-art` for runtime world assembly, not for the bake.
+Before the first export, use the [re-export contract](references/re-export-contract.md)
+to keep gameplay bindings intact from the Blender source to the shipping GLB.
 
 ---
 
 ## 1. Anti-Box Modeling Rules in Headless Blender (`bpy`)
+
+Apply the silhouette rules to unintended graybox output. If the accepted art
+direction is deliberately geometric, keep its intended shapes.
 
 1. **Ban Raw `primitive_cube_add` Silhouettes in Near-Field Assets:**
    - **Linear / Architectural Kits (barriers, curbs, rails, pipes, trusses, moldings, cables):** Extrude or sweep a 2D cross-section profile (`bpy.data.curves` bevel profile or `bmesh.ops.spin` / loft) with explicit chamfers, base footings, and drainage/bolt recesses.
@@ -37,7 +42,7 @@ and `threejs-environment-art` for runtime world assembly, not for the bake.
    - When runtime triangle budgets are tight, author high-poly detail (corrugations, rivets, panel seams, bevels) on a `*_hi` mesh and bake tangent-space `NORMAL` + `AO` onto a clean `*_lo` UV-unwrapped mesh via `bpy.ops.object.bake(type='NORMAL')` in `CYCLES` (`--background`).
 
 3. **Real-World Physical UV Texel Density:**
-   - Standardize scene units (`1.0 = 1 meter`, `+Y` up in glTF, `-Z` forward).
+   - Standardize scene units (`1.0 = 1 meter`). Blender world space is `+Z` up. In glTF space, `+Y` is up and the asset front faces `+Z`.
    - Never apply arbitrary `uv * 10.0` tiling! Match UV tiling to the scanned texture's physical `dimensions_m` reported by `fetch_polyhaven_cc0.py` (e.g., if a scanned asphalt map covers `2.4 m x 2.4 m`, scale UVs by `1.0 / 2.4` per meter).
 
 ---
@@ -46,7 +51,7 @@ and `threejs-environment-art` for runtime world assembly, not for the bake.
 
 Before shipping any third-party CC0 / CC-BY `.blend`, `.obj`, `.fbx`, or `.glb`:
 
-1. **Normalize Transform & Bounds:** Apply scale/rotation (`Ctrl+A` / `transform_apply`), align ground contact (`min_y = 0.0`), and center lateral/longitudinal pivot consistently.
+1. **Normalize Transform & Bounds:** Apply scale/rotation (`Ctrl+A` / `transform_apply`), align ground contact in Blender world space (`min_z = 0.0`), and center the lateral/longitudinal pivot consistently.
 2. **Repair Inverted / Double-Sided Normals:**
    - SketchUp and CAD exports routinely paint exterior materials onto **backfaces** (`dot(face.normal, face_center - interior_spine) < 0`).
    - Do **not** blindly trust `bmesh.ops.recalc_face_normals` on non-manifold multi-shell meshes! Test exterior material faces against an interior spine/centroid vector and flip faces whose outward dot product is negative, or weld duplicate backfaces (`remove_doubles(dist=0.0005)`).
@@ -81,12 +86,22 @@ python3 "$SKILL_DIR/scripts/fetch_polyhaven_cc0.py" \
 
 ## 4. Automated Geometry Quality Gate (`scripts/box_score.py`)
 
-Run `box_score.py` on every near-field or hero `.glb` asset before accepting it into the build:
+Use `box_score.py` on near-field or hero assets to spot unintended graybox
+geometry and export defects. Use the uncompressed reference GLB or a GLB
+with decoded geometry. The script cannot decode Draco or meshopt.
 
 ```bash
 python3 "$SKILL_DIR/scripts/box_score.py" \
-  path/to/asset.glb --require-uvs --per-mesh
+  path/to/reference.glb --require-uvs --per-mesh
 ```
+
+The script thresholds do not change for a geometric style. A failure on the
+shape metrics alone does not block an asset that matches an accepted geometric
+direction. Record why and still check normals and required UVs.
+
+Optimize only for a meaningful measured gain. If there is no such gain, keep
+the reference GLB. Run the production-loader and binding checks in the
+[re-export contract](references/re-export-contract.md) on the GLB that ships.
 
 ### Default Pass Criteria (Exit Code `0` = PASS, `2` = FAIL)
 

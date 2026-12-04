@@ -1,7 +1,7 @@
 # Game development skills
 
 An independently installable Pi package for game development and focused
-diagnostics. It ships 33 skills, including the `game-development` triage
+diagnostics. It ships 34 skills, including the `game-development` triage
 entry, and one prompt template. It installs no engine, adds no Pi runtime
 extension, and does not preload full skill instructions.
 
@@ -27,6 +27,7 @@ first-discovered-name collisions.
 /skill:game-art-direction define a readable visual identity for an isometric shop game
 /skill:threejs-environment-art dress this Three.js station route without changing collisions
 /skill:game-vfx confirm a successful pickup without depending on bloom or motion
+/skill:game-playtesting observe whether a first-time player understands the lens puzzle
 ```
 
 Pi advertises skill metadata and loads full instructions on demand. The triage
@@ -53,19 +54,25 @@ The prompt does not authorize deployment, external services, or telemetry.
 
 ## Preferred new-game architecture
 
-For new unconstrained high-quality 2D and 3D web games, recommend Three.js
-rendering and Blender model/texture work where applicable. Prefer Rust/Wasm
-for CPU-heavy game loops or simulation; a greenfield CPU-heavy requirement
-selects `rust-wasm` before source files exist. Use standalone `bevy_ecs` only
-when many interacting entities/components/systems justify it, not the full
-Bevy engine or a replacement renderer. Existing stacks, explicit engine choices,
-lightweight games, and non-game/non-Wasm work keep their appropriate methods.
+For new unconstrained web games, prefer Three.js for 3D and for 2.5D where
+depth, lighting, or perspective contributes to play. For sprite, tilemap, or
+conventional 2D games, prefer a 2D framework or Canvas. Preserve existing
+stacks and explicit engine choices. Use Blender where the asset work warrants
+it. For GPU-rendered games that need broad reach, keep a playable WebGL 2
+path and check essential cues there. Verify conventional 2D on its selected
+renderer. Canvas 2D needs no WebGL fallback.
 
-JavaScript coordinates browser input and Three.js rendering. Rust simulation
-uses fixed steps with batched inputs and render-state buffers, not per-entity
-Wasm calls. Measure simulation, transfer, and rendering budgets on target devices
-in both 2D and 3D. See the triage skill's practical integration guidance. These
-preferences install no dependencies or templates and do not promise AAA quality.
+Choose the simulation language separately. A stated CPU-heavy requirement
+in a new unconstrained web game selects `rust-wasm` before source files exist.
+Use standalone `bevy_ecs` only when many interacting entities justify it, not
+the full Bevy engine or a replacement renderer. Keep lightweight JavaScript
+loops.
+
+JavaScript coordinates browser input and rendering. Rust simulation uses
+fixed steps and batched inputs and snapshots, not per-entity Wasm calls.
+Measure simulation, transfer, and rendering budgets on target devices. See
+the triage skill's integration guidance. These preferences install no
+dependencies or templates and do not guarantee quality.
 
 ## Game art and effects
 
@@ -86,6 +93,19 @@ to measure time to control and compare runtime tiers. Use the
 [player cue check](skills/threejs-visual-validation/references/graphics-validation-protocol.md#player-cue-check)
 to compare the same action in motion, without post-processing, and at the
 minimum tier. Rust/Wasm and WebGPU are not prerequisites for these methods.
+
+## Revise and verify a playable build
+
+Report runtime, director, and player verdicts separately. An automated pass
+does not show that the director accepts the revision or that a new player
+understands it.
+
+| Need                                                                       | Guidance                                                                                  |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Observe an unfamiliar human without coaching                               | [`game-playtesting`](skills/game-playtesting/SKILL.md)                                    |
+| Compare one visual revision with the named baseline in motion              | [Director revision loop](skills/game-art-direction/SKILL.md#revise-with-the-director)     |
+| Load, play, restart, and tear down a scene                                 | [Three.js scene lifecycle](skills/game-development/references/threejs-scene-lifecycle.md) |
+| Change a Blender source and preserve gameplay bindings in the shipping GLB | [Re-export contract](skills/blender-game-asset-pipeline/references/re-export-contract.md) |
 
 ## Gameplay and animation specialists
 
@@ -114,24 +134,24 @@ These are expected routing examples, not automated tests of document text.
 Verify discovery in the target Pi session, then inspect the selected paths
 before implementation:
 
-| Request and evidence                                                                                              | Selection                                                                                                                                                  | Not selected                                                                                     |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Explicit plain JavaScript Canvas game, input/win/reset loop                                                       | `game-development`; `game-loop-and-visual-critic` for playable proof                                                                                       | Rust, Three.js, WebGPU, Blender                                                                  |
-| New lightweight 2D web puzzle, no CPU-heavy simulation                                                            | Recommend Three.js rendering with a JavaScript loop; `game-development` and applicable playable proof                                                      | Rust/Wasm, ECS, Blender, and WebGPU by default                                                   |
-| Existing 2D game: interpret references and establish a new visual identity without changing the engine            | `game-art-direction` for the brief and playable look test                                                                                                  | Three.js, WebGPU, Blender, or Rust by default                                                    |
-| Existing Three.js route: dress a hard-to-read junction with accepted art direction and fixed traversal            | `threejs-environment-art`; `threejs-visual-validation` if controlled before/after evidence is needed                                                       | New art direction, layout rewrite, WebGPU, or Rust                                               |
-| Existing game: add a readable pickup confirmation with a reduced-motion variant                                   | `game-vfx` for the cue, lifetime, and fallback                                                                                                             | `game-feel` unless control feel also changes, and `webgpu-threejs-tsl` unless TSL work is needed |
-| Three.js gameplay is smooth after a long load, but first input hitches                                            | `threejs-performance` for cold time to control and first-use cost                                                                                          | A renderer migration or Rust without measured need                                               |
-| Greenfield 2D or 3D web crowd game with a stated CPU-heavy simulation and many interacting entities, no files yet | Recommend Three.js + Rust/Wasm; select installed `rust-wasm` now; consider standalone `bevy_ecs` for components/systems and asset methods only when needed | Full Bevy engine, renderer replacement, or the full specialist catalog                           |
-| Three.js racer with a Rust `wasm-bindgen` simulation                                                              | `game-development`, `sim-feel-and-continuity-lab`; installed `rust-wasm` for its actual boundary; camera or rendering methods only when needed             | Every other Three.js specialist by default                                                       |
-| Same Rust/Wasm game, but Rust companion is absent                                                                 | Same applicable game skills; record missing `rust-wasm` and use target-repository Rust/Wasm standards in the direct parent                                 | A guessed sibling path or a hard Rust package dependency                                         |
-| Non-game Rust WASI component                                                                                      | Direct `rust-wasm` from the Rust package                                                                                                                   | `game-development` and game specialists                                                          |
-| Browser game with a third-party `.wasm` decoder, no Rust work                                                     | Applicable game methods only                                                                                                                               | `rust-wasm`                                                                                      |
-| Existing Three.js scene: remap an action, blend existing clips, and navigate pause with a controller              | `input-systems`, `threejs-animation`, `game-ui-ux`; test one complete action-to-response and pause/resume route                                            | Blender, NPC AI, procedural generation, and WebGPU by default                                    |
-| Headless Blender asset: author an idle clip and inspect the exported GLB                                          | `blender-animation`; check the exported clip name, duration, and motion                                                                                    | `threejs-animation` until runtime playback is in scope                                           |
-| Existing 2D platformer: taps just before landing are ignored, but input capture is correct                        | `platformer`; test the jump buffer on the fixed tick                                                                                                       | `input-systems` unless the adapter drops or repeats action edges                                 |
-| Small real-time online racer with room codes and remote jitter                                                    | `realtime-multiplayer`; prove a local round and compare remote presentation strategies under induced delay/loss                                            | Engine migration, hosting, telemetry, or unrelated game specialists by default                   |
-| Non-game TypeScript API change                                                                                    | Target engineering/TypeScript methods                                                                                                                      | Game and Rust/Wasm methods                                                                       |
+| Request and evidence                                                                                        | Selection                                                                                                                                         | Not selected                                                                                     |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Explicit plain JavaScript Canvas game, input/win/reset loop                                                 | `game-development`; `game-loop-and-visual-critic` for playable proof                                                                              | Rust, Three.js, WebGPU, Blender                                                                  |
+| New lightweight 2D web puzzle, no CPU-heavy simulation                                                      | Prefer a 2D framework or Canvas with a JavaScript loop. Select `game-development` and applicable playable proof                                   | Three.js, Rust/Wasm, ECS, Blender, and WebGPU by default                                         |
+| Existing 2D game: interpret references and establish a new visual identity without changing the engine      | `game-art-direction` for the brief and playable look test                                                                                         | Three.js, WebGPU, Blender, or Rust by default                                                    |
+| Existing Three.js route: dress a hard-to-read junction with accepted art direction and fixed traversal      | `threejs-environment-art`; `threejs-visual-validation` if controlled before/after evidence is needed                                              | New art direction, layout rewrite, WebGPU, or Rust                                               |
+| Existing game: add a readable pickup confirmation with a reduced-motion variant                             | `game-vfx` for the cue, lifetime, and fallback                                                                                                    | `game-feel` unless control feel also changes, and `webgpu-threejs-tsl` unless TSL work is needed |
+| Three.js gameplay is smooth after a long load, but first input hitches                                      | `threejs-performance` for cold time to control and first-use cost                                                                                 | A renderer migration or Rust without measured need                                               |
+| Greenfield 3D web crowd game with a stated CPU-heavy simulation and many interacting entities, no files yet | Prefer Three.js for rendering and select installed `rust-wasm` for simulation. Consider standalone `bevy_ecs` only if the interactions justify it | Full Bevy engine, renderer replacement, or the full specialist catalog                           |
+| Three.js racer with a Rust `wasm-bindgen` simulation                                                        | `game-development`, `sim-feel-and-continuity-lab`; installed `rust-wasm` for its actual boundary; camera or rendering methods only when needed    | Every other Three.js specialist by default                                                       |
+| Same Rust/Wasm game, but Rust companion is absent                                                           | Same applicable game skills; record missing `rust-wasm` and use target-repository Rust/Wasm standards in the direct parent                        | A guessed sibling path or a hard Rust package dependency                                         |
+| Non-game Rust WASI component                                                                                | Direct `rust-wasm` from the Rust package                                                                                                          | `game-development` and game specialists                                                          |
+| Browser game with a third-party `.wasm` decoder, no Rust work                                               | Applicable game methods only                                                                                                                      | `rust-wasm`                                                                                      |
+| Existing Three.js scene: remap an action, blend existing clips, and navigate pause with a controller        | `input-systems`, `threejs-animation`, `game-ui-ux`; test one complete action-to-response and pause/resume route                                   | Blender, NPC AI, procedural generation, and WebGPU by default                                    |
+| Headless Blender asset: author an idle clip and inspect the exported GLB                                    | `blender-animation`; check the exported clip name, duration, and motion                                                                           | `threejs-animation` until runtime playback is in scope                                           |
+| Existing 2D platformer: taps just before landing are ignored, but input capture is correct                  | `platformer`; test the jump buffer on the fixed tick                                                                                              | `input-systems` unless the adapter drops or repeats action edges                                 |
+| Small real-time online racer with room codes and remote jitter                                              | `realtime-multiplayer`; prove a local round and compare remote presentation strategies under induced delay/loss                                   | Engine migration, hosting, telemetry, or unrelated game specialists by default                   |
+| Non-game TypeScript API change                                                                              | Target engineering/TypeScript methods                                                                                                             | Game and Rust/Wasm methods                                                                       |
 
 ## Helper prerequisites
 

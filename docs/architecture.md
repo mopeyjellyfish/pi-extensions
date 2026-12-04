@@ -113,9 +113,9 @@ preloaded catalog. `pi-games` owns the game specialists, helpers, and the
 `/add-multiplayer` prompt. The triage entry selects `realtime-multiplayer` for
 live online play, not local co-op or turn-based work. `pi-rust` owns `rust-wasm` and its
 references. The packages remain independent, without runtime extensions or a
-hard companion dependency. Only actual Rust-to-WebAssembly work or an explicit
-request for that boundary selects
-`rust-wasm`; browser games and unrelated Wasm dependencies do not. Non-game
+hard companion dependency. Select `rust-wasm` for Rust-to-WebAssembly work,
+an explicit request for that boundary, or the CPU-heavy design case below.
+Browser games and unrelated Wasm dependencies do not select it. Non-game
 Rust Wasm work selects the Rust skill directly. Missing companions use the
 reported, bounded target-repository fallback.
 
@@ -123,15 +123,18 @@ Art direction defines visual rules from player decisions. Three.js environment
 art applies those rules to a playable world, and game VFX communicates events.
 Those methods do not select WebGPU or Rust by themselves. Visual validation
 and performance own proof of cue readability and first-play or tier cost.
+`game-playtesting` owns uncoached first-session observation, not automated QA
+or director acceptance.
 
-For new unconstrained high-quality 2D and 3D web games, prefer Three.js rendering
-and applicable Blender asset authoring. A stated CPU-heavy simulation
-requirement is affirmative design evidence for Rust/Wasm before `.rs` files
-exist. Standalone `bevy_ecs` applies only when many interacting entities justify
-an ECS, not the full Bevy engine. JavaScript owns browser input/rendering; Rust
-uses fixed steps and batched interop. Measure simulation, transfer, and render
-budgets on target devices. Preserve existing stacks and lightweight loops;
-architecture is not a quality guarantee.
+For new unconstrained web games, prefer Three.js for 3D and for 2.5D where
+depth, lighting, or perspective contributes to play. For sprite, tilemap, or
+conventional 2D, prefer a 2D framework or Canvas. Use Blender where the assets
+warrant it. A stated CPU-heavy simulation requirement is affirmative design
+evidence for Rust/Wasm before `.rs` files exist. Use standalone `bevy_ecs` only
+when entity interactions justify an ECS, not the full Bevy engine. JavaScript
+owns browser input and rendering. Rust uses fixed steps and batched interop.
+Measure simulation, transfer, and render budgets on target devices. Preserve
+existing stacks and lightweight loops. Architecture is not a quality guarantee.
 The Rust package owns the game snapshot reference for layout, lifetime, and
 release-build parity and timing when a Rust simulation bridge is selected.
 
