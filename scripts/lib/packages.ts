@@ -461,6 +461,7 @@ function validateRootRuntime(value: Record<string, unknown>, errors: string[]): 
 
 const ROOT_PROFILE: RootProfile = {
   extensions: [
+    "./packages/antigravity-bridge/src/index.ts",
     "./packages/frontend-developer/src/index.ts",
     "./packages/hashline/src/index.ts",
     "./packages/playwright-cleanup/src/index.ts",
